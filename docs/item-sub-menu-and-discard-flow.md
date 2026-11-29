@@ -200,7 +200,7 @@ trailing values to `openWidget`.
 `SortChangeWidget.getFormName` returns `ItemSubWidget`, so the choice window
 uses that form under the shared
 [form name selection](tutorial-form-name-selection.md). `initForm` registers
-the six buttons below. For the five sort buttons it writes `Content` with a
+the five sort buttons in the table below and `Button_Cancel`. For the five sort buttons it writes `Content` with a
 text key and writes `Foreground`. It hides `Button_Materialize`,
 `Button_MateriaAttach`, `Button_MateriaOrder`, `Button_MateriaAbort`,
 `Button_MateriaView`, `Button_DropItemGetAll`, `Button_DropItemGiveAll`,
