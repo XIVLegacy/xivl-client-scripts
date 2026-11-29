@@ -15,7 +15,7 @@ the desktop connector then passes `(24226, item, 5)` to the local command
 helper. `ItemSubWidget.Button_Trash` routes through
 `ItemListWidget.operateTrash` to `ItemEditWidget`. The widget initializes
 `chosenOperation` to 0; its Button_OK branch reaches the same waste helper only
-when that field is still 0, Button_OK is enabled, `commandThrow` is active, and
+when that field is still 0, `work.enableOK` is not false, `commandThrow` is active, and
 `checkCertainItem` passes. Its count argument is not forwarded by the
 connector helper. These are Lua helper arguments, not a recovered wire
 payload or server effect.
