@@ -278,6 +278,9 @@ INFERRED. A Sort click reaches `processUICommandOperate` as an Operate whose
 target is the Button that raised it, the same as a command with no target.
 The native resolution of a self-binding `CommandTarget` is not traced here.
 
+The sub menu's separate sort choice window is owned by the
+[sort choice route](item-sub-menu-and-discard-flow.md#sort-choice-route).
+
 ## Source identity and locators
 
 The extraction is retail 1.23b `2012.09.19.0001`. Canonical sources matched
