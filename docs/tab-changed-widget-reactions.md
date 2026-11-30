@@ -82,7 +82,7 @@ control keeps its earlier selection when the method returns early.
 
 | Item | Tier | Missing step |
 | --- | --- | --- |
-| `checkKeyboardFocused` result after a header press while another widget held keyboard focus | UNKNOWN | That the native press sends a focus request landing inside `ItemListWidget`, then that `_getKeyboardFocusedWidget` returns that widget before the TabChanged callback |
+| `checkKeyboardFocused` result after a header press while another widget held keyboard focus | Not a script fact | Owned by `xivl-decomp:docs/input/sqwt-press-focus-script-query.md#strict-link-count` |
 | `StatusWidget` presentation after each tab change | UNKNOWN | Native layout and painting after the requests above |
 
 ## Source identity and locators
