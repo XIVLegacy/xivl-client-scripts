@@ -202,6 +202,7 @@ unverified native or server behavior.
 - [ShopSell opening and selection flow](shop-sell-selection-flow.md)
 - [ItemSelectWidget local selection](item-select-widget-contract.md)
 - [ItemListWidget list rows and item objects](item-list-widget-contract.md)
+- [Status and item list TabChanged reactions](tab-changed-widget-reactions.md)
 - [Bazaar reward item selection](bazaar-reward-selection-flow.md)
 - [Bazaar order-item selection](bazaar-order-item-selection-flow.md)
 - [Materia removal client UI](materia-removal-client-ui.md)
