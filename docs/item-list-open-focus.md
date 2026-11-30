@@ -48,8 +48,12 @@ owns `_onInit` and `processWidgetCreated`. `processWidgetCreated`
 (connector `root/proto532`) reaches `W:show()` with no arguments at PCs 59-60
 only under all of these:
 
-- `_onInit` makes the callback. It does not for a `DesktopWidget` instance or
-  while `desktopWidget:isInitializing()` is truthy.
+- `_onInit` makes the callback (`root/proto0`). With a parent operand that is
+  not nil and a falsy `parent:_isAlive()` result, it returns before the
+  callback and before `_setParentWidget` (PCs 99-105). A live parent reaches
+  `_setParentWidget` at PCs 106-108, and a nil parent skips it. It also makes
+  no callback for a `DesktopWidget` instance or while
+  `desktopWidget:isInitializing()` is truthy (PCs 111-117).
 - F is truthy (PCs 17-19). `_onInit` passes true for a nil parent and
   otherwise `not parent:isInitializing()`.
 - `W:isCreateCancel()` does not equal true (PCs 9-16).
