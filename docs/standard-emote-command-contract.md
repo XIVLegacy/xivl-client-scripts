@@ -41,6 +41,53 @@ vararg expression does not establish truncated forwarding. The native slash
 parser's acceptance of an actual submitted line remains a separate
 observation from the static sheet and parsed-key branch.
 
+## Emote List opening and initial index
+
+STATIC. The connector's `analyzeShortCutCommand` handles
+`UILuaCommands.EmoteList` in `root/proto77` PCs 40-46. It gets static
+widget 15 and tailcalls `openEmoteList` with no extra arguments. The
+[tray registration](confirm-prompt-client-contracts.md)
+identifies that slot as `ConsoleIconTrayWidget`. The tray's
+`openEmoteList` (`root/proto5` PCs 0-6) returns true for an existing
+nonnil `EmoteListWidget` child. On a nil result, PCs 7-12 tailcall
+`desktopWidget:openChildWidget("EmoteListWidget", tray, true)`.
+Connector `root/proto536` PCs 0-9 forwards the tray's widget index,
+the child class name, a nil explicit window name, the tray and true to
+`openWidget`. The [creation request](content-director-ui-contracts.md#openwidgetlocal-creation-request)
+owns its later admission checks.
+
+On the admitted WidgetBase initialization path, `root/proto0` calls
+`initCommon` at PC 86, the selected widget `init` at PC 95 and
+`processWidgetCreated` at PC 132. EmoteList `init` (`root/proto0`
+PCs 81-89) requests `setModal(true)`, calls `updateEmoteList` and then
+calls `setFocusedIndex("ListBox_EmoteList", 1)`. The common
+`setFocusedIndex` (`root/proto114` PCs 0-4) requests only the numeric
+`SqwtFocusedIndex` write on that named control.
+
+The [creation callback](desktop-widget-root-slots.md#creation-callback)
+can call the new widget's `show()` without arguments at connector
+`root/proto532` PCs 59-60. The [shared show](item-list-open-focus.md#shared-show)
+then requests input enable and `Anime="Show"` at common
+`root/proto40` PCs 18-37. The EmoteList chunk has no
+`processBeforeShow` or `processAfterShow` override. The inherited
+methods (`root/proto41` and `root/proto42` PCs 0-1) return true.
+These script paths identify the show request and the stored list-index
+request. The effective native recipient is UNKNOWN. See
+xivl-decomp:docs/resource/sqwt-listbox-constructed-parts.md,
+Emote List initial focus.
+
+Reproduce with `tools/retail_script.py` and the pinned unluac
+disassembler. The connector identity is in
+[Original-bytecode locators](#original-bytecode-locators). All LPB
+paths in this table are relative to `client/script`.
+
+| Script | LPB path | LPB bytes | LPB SHA-256 | Decoded bytes | Decoded SHA-256 |
+| --- | --- | ---: | --- | ---: | --- |
+| EmoteListWidget | `n1635q/5xvq5y1rqn1635q.le.lpb` | 9255 | `1cfd5a5bcfb5f1d5c4b47d6f3cffb27a9d0b560517736e5c8d92a279f8a180f6` | 9242 | `46b7a5f0a871627a35bc40a61f55716ccd1b9b9c4297589ab3ca135ccb7e88aa` |
+| ConsoleIconTrayWidget | `n1635q/7vwrvy517vwqs9ln1635q.le.lpb` | 18579 | `892ac23eb20269dc847572c7a9877f31fb7766137d76b32f1a7e6ca671bd2af5` | 18566 | `498b25c7365180cd1ecff32d099ebc3e38fae0c6b6cd9d1f6e3a0953a33e3a7e` |
+| WidgetBaseClass | `n1635q/n1635q89r57y9rr.le.lpb` | 4080 | `aad807a42296e93301582defc8f15e4003b8093af672794282cd54950cc556ad` | 4067 | `11e5bab509c4dbbd7e2767d35cdf132a59b5c510c32c2e215f83cac713115140` |
+| WidgetBaseClass common | `n1635q/n1635q89r57y9rr_7vxxvw.le.lpb` | 32996 | `c549f746370366f9827570ee22201516e07a05d91829ca643a2e2ec0c73bcf3c` | 32983 | `7c45426b1a9f168557d84e420c5767c6fdea4abf90b976b276546af4e6a5de5f` |
+
 ## Separator rows
 
 STATIC. `EmoteListWidget.addEmoteDataSeparator` (`root/proto8`,
