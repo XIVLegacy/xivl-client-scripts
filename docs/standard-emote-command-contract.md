@@ -41,6 +41,30 @@ vararg expression does not establish truncated forwarding. The native slash
 parser's acceptance of an actual submitted line remains a separate
 observation from the static sheet and parsed-key branch.
 
+## Separator rows
+
+STATIC. `EmoteListWidget.addEmoteDataSeparator` (`root/proto8`,
+decoded code start `0x17DA`) writes a row of `EmoteList`. It sets
+`EmoteData` and `EmoteIcon` to `Hidden`, `EmoteSeparator` to
+`Visible`, and `EmoteID` to -1 (PCs 0-23, `0x17DA..0x1836`).
+PCs 24-29 write the supplied separator title. The helper writes
+no `enabled`, `SystemEnable` or `MainEnable` value.
+
+STATIC. `EmoteListWidget.init` (`root/proto0`, PCs 10-13,
+`0x2D9..0x2E5`) subscribes `ListBox_EmoteList` to
+`UILuaCommands.OperateItem`. In `processUICommandDefault`,
+the `OperateItem` branch reads the `EmoteID` of the supplied index.
+A result of -1 reaches the immediate return
+(`root/proto1`, PCs 21-25, `0x78F..0x79F`) before it can
+dispatch an emote or request window close. That is a script
+settlement rule, independent of the native focus candidate rule.
+
+The original LPB and payload are pinned under
+[EmoteListWidget tab subscriptions](tab-changed-widget-reactions.md#emotelistwidget-tab-subscriptions).
+The root binds the separator method at PC 33. The native candidate
+scan and markup join are in
+`xivl-decomp:docs/resource/sqwt-listbox-constructed-parts.md#bound-row-candidate-eligibility`.
+
 ## Conditional server fallback
 
 `command.csv` row 24102, column 29, is signed -1. `getPriority` reads that
