@@ -4,7 +4,8 @@
 on their tab control. The shared widget classes forward that command to each
 widget's `processUICommandDefault` method. These are recovered script
 requests from bytecode. They do not establish native delivery, focus,
-layout or painting.
+layout or painting. The standard EmoteList script registers two separate
+tab commands on its tab control.
 
 The native tab header route, the markup trigger that raises the command and
 the arguments of the script entry are owned by
@@ -77,6 +78,34 @@ result plus 1 (PCs 0-4).
 
 These gates are script gates only. They do not show that the native tab
 control keeps its earlier selection when the method returns early.
+
+## EmoteListWidget tab subscriptions
+
+STATIC. The original `EmoteListWidget.init` (`root/proto0`, code start
+`0x2B1`) requests `setControlCommandCondition` on `TabControl_List`
+with `UILuaCommands.TabPrevious` (PCs 69-72, `0x3C5..0x3D1`) and
+`UILuaCommands.TabNext` (PCs 73-76, `0x3D5..0x3E1`). The calls
+after these register Cancel and Close, request `setModal(true)` and
+update the emote list (PCs 77-85). No prototype in this script holds a
+`UILuaCommands.TabChanged` constant. Neither of those registered tab
+commands appears in the shared `widgetbaseclass_common` original chunk.
+
+`EmoteListWidget.processUICommandDefault` (`root/proto1`, code start
+`0x73B`) reads `ItemCount` and `SelectedIndex` from `TabControl_List`
+after the `work.updating` guard (PCs 0-12, `0x73B..0x76B`).
+This establishes a current-index consumer. The native TabItem
+release, selected content exchange, and their form conditions are in
+`xivl-decomp:docs/input/sqwt-tab-header-selection.md#standard-emotelist-headers`.
+The input that raises either registered tab command and any response
+outside this script remain UNKNOWN.
+
+The retail LPB is `n1635q/5xvq5y1rqn1635q.le.lpb`, 9255 bytes,
+SHA-256 `1cfd5a5bcfb5f1d5c4b47d6f3cffb27a9d0b560517736e5c8d92a279f8a180f6`.
+Its 9242-byte decoded payload has SHA-256
+`46b7a5f0a871627a35bc40a61f55716ccd1b9b9c4297589ab3ca135ccb7e88aa`.
+The root binds `init` and `processUICommandDefault` at PCs 9 and 12.
+Check the CALL operands and constant table of each prototype with
+`decode_lpb` and `ChunkReader`. The shared chunk identity is listed below.
 
 ## Open items
 
