@@ -180,6 +180,76 @@ the operation from a disabled button, or that shared native admission or a
 server accepts the request. The equipped case is stopped by the first-show
 close, not by a test in the OK branch.
 
+### Item snapshot and confirmation reads
+
+STATIC. For ordinary self-owned discard, `setInitialData` stores the
+owner selector, package and slot. It uses its opening `_getItem` table
+as a local and keeps these scalar values. The PCs are zero-based in
+ItemEdit `root/proto1` for the store and `root/proto8` for the check.
+
+| Retained field | Store PC | Confirm EQ PC | Value |
+| --- | ---: | ---: | --- |
+| `bakcatalog` | 94 | 50 | `_getCatalogID` |
+| `bakquality` | 98 | 58 | `_getNameIndex` |
+| `bakstack` | 102 | 66 | `_countStack` |
+| `bakrare` | 106 | 74 | First result of `isRareItem` |
+| `bakex` | 110 | 82 | First result of `isExclusiveItem` |
+| `baklife` | 114 | 90 | `getItemLife` |
+| `bakpolish` | 122 or 198 | 108 | `getNormalItemFitness` for equipment, otherwise 0 |
+| `bakmateria` | 147 or 200 | 114 | Attached materia count for equipment, otherwise 0 |
+
+Item detail `root/proto83` returns the attached count and bind permission.
+The confirm check reads both results and compares only the count. The
+ordinary opening and confirm paths retain no physical record ID in these
+fields.
+
+On confirmation, `checkCertainItem` obtains the current `_getItem`
+at PC 12 and passes it to the current parent's `checkChosenItem` at
+PC 41 when that parent exists. The parent's EQ at `root/proto70` PC 44
+compares its own current lookup with that supplied item. The
+[`NormalItem` registry contract](https://github.com/XIVLegacy/xivl-client-structs/blob/14d9964eb983c25852e5147e1fb2a59254a42fb0/docs/item-native-contract.md#held-normalitem-table-identity)
+allows both normal reads to return the same live instance table on a
+matching registered ID and class. This equality compares the two current
+reads. If the remaining gates pass, the connector's waste helper uses
+`getItem` to validate package and slot and obtain a fresh
+`_getExtendedTemporaryItem` result before command 24226.
+
+### Chosen-slot update closes the edit
+
+STATIC. The normal package publication path publishes the item store
+before `_onUpdateItemPackage` delivers each nonempty dirty-slot set.
+Full row application can mark a slot dirty without comparing its old
+and new display values. See `xivl-decomp:docs/script/equipment-soulstones.md`,
+dirty item application, and `xivl-decomp:docs/script/examine-equipment.md`,
+package publication.
+
+The stock CharaBase callback forwards the actor, package and slots to
+`DesktopWidget.processUpdateItemInformation`. The connector checks the
+actor against the player and reaches the current mode-3 `ItemListWidget`
+when found. It first calls the list with `(0, #slots)`, then once per
+changed slot with the same package key. The actor check and forward
+call are `root/proto86` PCs 59 and 122-126. `root/proto95` finds the
+list and `root/proto97` PCs 3 and 11 deliver the batch.
+
+`ItemListWidget.updatePlayerItem` (`root/proto62`) seeds `updatecount`
+at PC 4. A dirty package and slot matching the chosen ones at PCs 62
+and 66 latch `closeok=true` at PC 77 while the edit is open or the
+submenu is active. PC 86 decrements a positive count. Completion
+can request `updateListFocus` at PC 156 when the mapped list is still
+current and the non-materia branch admits it. `updateListFocus`
+(`root/proto16`) returns early for a nonzero update count. With the
+latch set and `editWidgetOpen==1`, PCs 53-55 call
+`closeItemEdit(true)`. PC 57 clears the latch. The close handler
+resets the edit state and closes a current materia child before ItemEdit.
+
+INFERRED. The ordinary completed notification can close a dialog for a
+matching dirty slot even when the replacement has the same eight check
+values. If the active dialog instead reaches confirmation and both
+current reads obtain the replacement's same table, the EQ can pass.
+The eight backups, current selection and further admission still apply.
+Actual retail ordering between a package publication, callback and
+physical OK remains unobserved.
+
 ## Sort choice route
 
 STATIC. `Button_Sort` in `ItemSubWidget.processUICommandOperate`
@@ -298,14 +368,17 @@ offsets with PC n at start plus 4n. Read instructions with `ChunkReader` and
 | --- | --- |
 | `ItemEditWidget.setInitialData` | `root/proto1` / `0x693` |
 | `ItemEditWidget.processUICommandOperate` | `root/proto5` / `0x13F7` |
+| `ItemEditWidget.checkCertainItem` | `root/proto8` / `0x1879` |
 | `ItemSubWidget.processUICommandOperate` | `root/proto5` / `0x89B` |
 | `ItemSubWidget.setSortSub` | `root/proto8` / `0xEFD` |
 | `SortChangeWidget.getFormName`, `init`, `initForm` | `root/proto0` / `0x1A2`, `root/proto1` / `0x1E9`, `root/proto2` / `0x41B` |
 | `SortChangeWidget.processUICommandOperate` | `root/proto5` / `0x98F` |
 | `ItemListWidget.previousSequence` | `root/proto43` / `0x7956` |
 | `ItemListWidget.operateSort` | `root/proto54` / `0x8F86` |
+| `ItemListWidget.updateListFocus`, `updatePlayerItem`, `closeItemEdit`, `checkChosenItem` | `root/proto16` / `0x2DCD`, `root/proto62` / `0xAB5D`, `root/proto66` / `0xB324`, `root/proto70` / `0xB745` |
 | Item detail `displaySortType`, `saveSortType` | `root/proto88` / `0x106DC`, `root/proto90` / `0x1092A` |
 | Connector `executePlayerItemWaste` | `root/proto312` / `0x20CE9` |
+| Connector `processUpdateItemInformation` and list helpers | `root/proto86` / `0x10BE5`, `root/proto95` / `0x11843`, `root/proto97` / `0x11A25` |
 | Connector `setConfigWorkWithSave`, `openChildWidget` | `root/proto487` / `0x2FB6E`, `root/proto536` / `0x32A45` |
 
 Extract each markup file below `client/sqwt/widget` with
