@@ -88,6 +88,41 @@ Evidence: `lua/scripts/command/system/tradeexecutecommand.lua`,
 `TradeEditWidget` supplies item or gil selections, while `TradeWidget` records
 the pending operation in temporary work.
 
+The installed normal and SD Trade forms declare `UILuaCommands.ChooseSlot`
+on `Button_Slot_5` through `Button_Slot_8`. The buttons have
+`IsTabStop=False`, and their content holds the tab stop
+`Label_HoverEffect_N`. During initialization the script subscribes each
+source control to the command, sets its `CommandParameter` to the slot index
+5 through 8, and writes `-1` to `IntData.Value0` for an empty slot. The
+conditional native focus path for these labels is recorded in
+[xivl-decomp's button focus study](https://github.com/XIVLegacy/xivl-decomp/blob/f79c5b40b09de551209f732f9f28177ed5ecf072/docs/input/sqwt-button-local-focus-flags.md#a1).
+
+`TradeWidget.processUICommandDefault` checks that
+`desktopWidget:checkKeyboardFocused(self)` succeeds before handling
+`ChooseSlot`. The handler also requires edit mode 0, operation `-1`, an
+unfixed source, no choice or reservation in progress, and a nonpositive
+clear counter. The integer in R4 becomes `chosenSlot` and
+`openItemListWindow` uses it to read the slot. An empty slot calls
+`TradeEditWidget.openItemList`. An occupied slot calls
+`removeItemOperate`. Both branches set the child modal and ask the desktop
+to focus it. A missing child skips those calls.
+
+The parent precreates the `TradeEditWidget` child. Its script
+`getFormName` returns `SubItemListWidget`. Opening the item list
+sets edit mode 1 and list selection step 1. This stage displays the
+inventory list. Selecting an item and confirming its quantity are
+separate actions.
+
+The script contracts come from the English retail LPBs identified in
+[retail Lua coverage](../manifests/retail_lua_coverage.json). The wrapper
+and decoded hashes match. Pinned unluac disassembly locates the source
+slot setup in `TradeWidget` prototype 0 (source parameter at PC 232,
+child creation at PCs 311-316), the focus check and chosen slot write in
+prototype 21 (PCs 19 and 59), and the child calls in prototype 3
+(PCs 14-29). `TradeEditWidget` prototype 0 names the form and prototype 51
+opens its item list. The initial native focus recipient and the chosen
+point's native hit remain runtime conditions.
+
 The stable `TradeWidget.getAskResult` result map is:
 
 | Operation | UI source | Returned arguments after the operation code |
