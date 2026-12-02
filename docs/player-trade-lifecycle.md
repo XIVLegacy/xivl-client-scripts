@@ -135,12 +135,11 @@ The stable `TradeWidget.getAskResult` result map is:
 | 12 | Mark the local offer fixed/ready | none; trailing values are nil |
 | 13 | Return to editing | none; trailing values are nil |
 
-Item selection records `chosenPackage`, `chosenItem`, and `chosenStack`, then
-copies `chosenSlot` into `reservedSlot`. Gil selection uses the first empty
-local source slot and operation 4. The widget rejects another slot edit while
-`reservedSlot` is nonzero. This is a local in-flight UI reservation only; it
-does not prove that the inventory item or gil is locked by the client or
-server.
+Confirming the item stages `chosenPackage`, `chosenItem`, and
+`chosenStack`, then copies `chosenSlot` into `reservedSlot`. Gil selection
+uses the first empty local source slot and operation 4. The widget rejects
+another slot edit while `reservedSlot` is nonzero. The reservation is local
+UI work. Inventory lock authority remains separate.
 
 The retail bytecode preserves the complete operation 3/4 tuple across
 `DesktopWidget.checkReplyTradeWidget`. Its ready path returns `true` followed
@@ -235,6 +234,73 @@ carriers match the following identities.
 | --- | ---: | --- |
 | `widget/ItemListWidget.tpl` | 16943 | `ba8b86dbf36558e6086721524833d17528be08b11bf72c062d0b76fd318de7d5` |
 | `widget/SubItemListWidget.form` | 44072 | `b2de27032e31b5266f9ddf593005630387a456257b8ec4bf0851c8881bf56c38` |
+
+### Select one inventory unit
+
+STATIC. The normal `SubItemListWidget.form` contains the markup Button
+`Button_EditCommand` under `Grid_Edit` with `SqwtStyle="BTN_basis"`.
+`TradeEditWidget` prototype 1, PCs 207-214, writes its
+`UILuaCommands.Operate` command and calls `setButtonEvents`. Prototype 5,
+PCs 0-11, reads that Command and registers the named control. Prototype
+51, PCs 58-61, supplies UI text row 3317. The English `xtx/_text_ui` row
+3317, column 1, reads `Select` in resource `0x0B4502B5` at bytes
+[28492, 28502). The [native Button route](https://github.com/XIVLegacy/xivl-decomp/blob/4fb4b5b59a8b43c19b74192a35c6e0f1d1549628/docs/input/sqwt-pointer-route.md#button-and-togglebutton)
+requires an unhandled release on the armed Button. Actual hit and focus
+remain runtime conditions.
+
+`WidgetBaseClass._onUICommandEvent` prototype 6 passes the command to the
+common dispatcher at PCs 6-12. The common prototype 13, PCs 1-9, forwards
+Operate to the widget with the originating control name. On the attached
+`TradeEditWidget` child of the desktop slot 4 Trade root, prototype 34,
+PCs 34-52, routes `Button_EditCommand` in edit mode 1 to `setItem`.
+The step-2 pane supplies the control for the current chooser. The
+parent ChooseSlot path requires an idle choice and reservation
+(`TradeWidget` prototype 21, PCs 34-45).
+
+Prototype 7, PCs 118-127, records the package and the backing item position
+plus 1, and PCs 138-180 read the stack limit from the row, seed `num1`
+to 1 and set the button's enabled state. Prototype 33, PCs 0-72, requires
+a populated list position and a live item. It rejects equipped items,
+`isExclusiveItem() == true`, and a row with nonzero `tradenum`.
+`DesktopWidget.setItemToXml` in `desktopwidget_itemdetail.lua`, prototype 0,
+PCs 748-755 and 816-823, writes the second `_isTrading()` result to
+`tradenum`. `ItemBaseClass.isExclusiveItem` in `itembaseclass_common.lua`,
+prototype 193, PCs 0-10, tests whether
+[`_getLockingInfo(3)`](https://github.com/XIVLegacy/xivl-client-structs/blob/14d9964eb983c25852e5147e1fb2a59254a42fb0/docs/item-native-contract.md#lock-and-dealing-queries)
+returns a value. Quantity editing is a separate event in prototype 41.
+That event can write button enablement from the entered quantity alone.
+
+`TradeEditWidget.setItem` prototype 45, PCs 0-23, reads its parent,
+releases the modal, restores parent focus and calls the parent's
+`setItem` with the chosen package, item and `tonumber(num1)`.
+`TradeWidget.setItem` prototype 22, PCs 5-30, stages operation 3 and
+reserves the chosen source slot. The poll consumes the pending operation
+in prototype 30, PCs 6-20, and clears the reservation and result in the
+operation 3 branch of prototype 31, PCs 32-48. The
+[return-arity path](#retail-return-arity) passes source slot, package,
+item index and stack through to the command. Its item lookup returns the
+control that occupies that package and index when polled. A successful
+poll returns ready, operation, source slot, item control, stack, package
+and item index. A missing item returns failure and operation -1.
+
+A later command poll without a new operation takes the waiting return.
+The `set` reply sends notice 103 and clears the parent's choosing flag
+(`TradeExecuteCommand` prototype 3, PCs 0-7, and `TradeWidget` prototype
+32, PCs 47-52). The synchronized item callback supplies the displayed
+slot contents. Server acceptance and settlement require separate evidence.
+
+For a disposable first-row fixture, the installed `_item` row 3010403
+holds `Normal/FoodItem`, 99 and 0 in columns 0, 1 and 3 of resource
+`0x0103019E`, bytes [1750, 1775). English `xtx/itemName` column 5 reads
+`Dried Prunes` in resource `0x0B4506F7`, bytes [10959, 11081). The
+fixture needs one ordinary bag unit whose current item passes the
+equipment, exclusivity and trade checks, and the live button must be
+enabled.
+
+Prototype indices and PCs in this section are zero based. The
+[retail Lua coverage manifest](../manifests/retail_lua_coverage.json)
+pins the installed Trade scripts, WidgetBase classes,
+`widget/desktopwidget_itemdetail.lua`, and `item/itembaseclass_common.lua`.
 
 ## Retail return arity
 
