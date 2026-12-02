@@ -168,6 +168,74 @@ Evidence: `lua/scripts/widget/tradewidget.lua`,
 `lua/scripts/widget/desktopwidget_connector.lua`, and
 `lua/scripts/command/system/tradeexecutecommand.lua`.
 
+### Inventory row selection and Back
+
+STATIC. The selected `SubItemListWidget` form imports
+`widget/ItemListWidget.tpl`. Its first inventory list is
+`TabControl_ItemList` / `TabItem_1` / `Grid_TabItem_1` /
+`ListBox_TabItem_1`. The list selects `ControlTemplate_ListBox` and
+`DataTemplate_ItemList`, reads `/TabItem_1` from `XmlData_TabItem_1`,
+and has height 200. The selected ListBox template owns the Selection producer. The row's
+`TemplateButton_List` attributes omit Command.
+
+The template's Selection EventTrigger emits `UILuaCommands.Selection`
+with exactly two Int cells. They read the receiving ListBox's
+`SelectedIndex` and `IntData.Value0`, in that order. `initListBox(n)`
+writes `n` to the latter property and subscribes the named list to
+Selection. Initialization includes list 1 and seeds `work.focus` to 0.
+`getSelectedTab` adds 1 to `TabControl_ItemList`'s selected index.
+`openItemList` retains that resulting list when nonzero and otherwise
+uses 1. It sets edit mode 1 and list selection step 1. The current tab determines the list on each open.
+
+`processUICommandSelection` returns when
+`desktopWidget:checkKeyboardFocused(self)` is exactly false. Otherwise
+it stores the two received values as `work.focus` and `work.listbox`,
+sets selection step 2, and calls `updateWindowDisplay(true)`. That call
+runs `updateListFocus`. For the first inventory list, the package is 1.
+`focusToIndex` resolves the focus coordinate through the data maker.
+It writes `FilteredIndex` and reads `Index`. The chosen inventory
+item is that source index plus 1. Thus a current first displayed row
+with source index 0 yields focus 0, list 1, package 1, item 1.
+
+This transition updates the selected item's display and focus.
+The add-item operation has a separate handler. In edit mode 1,
+`Button_EditBack` receives Operate and calls `previousSequence`.
+At selection step 2 that method restores step 1, updates the window and
+selected border, and returns true. In edit mode 1, Cancel from `CustomControl_NumberInput` or
+`CustomControl_NumberInput_Gil` focuses `Button_EditBack` and retains the
+current step. Other Cancel sources call `previousSequence`. A later Back at step 1 returns to
+the parent through the separate local owner/focus path.
+
+The shared native ListBox preview release calls the receiver-local source
+lookup `0x00960DE0`. A nonnegative row enters `0x0096EC00(index, 0, 1)`
+at `0x0096ED34` only after the base handler and clear handled-byte test.
+That selector call writes SelectedIndex, then raises Selection for a
+requested index other than -1. An equal index request can still raise Selection. The [native selector study](https://github.com/XIVLegacy/xivl-decomp/blob/4b71eeb3e85d710bc1d5af7036fd84c3870dd48d/docs/resource/sqwt-combobox-dropdown.md#named-left-button-release)
+records those predicates. A physical hit, current focus and attachment
+of a particular Trade row remain runtime conditions.
+
+The original LPB is `n1635q/qs965561qn1635q.le.lpb`, identified by the
+`widget/tradeeditwidget.lua` row in the retail Lua coverage manifest.
+The following bytecode PCs are zero based. Prototype 1 initializes
+focus at PC 181 and lists at PCs 267-284. Prototype 18 writes the list
+identity at PCs 5-9 and subscribes Selection at PCs 18-21.
+Prototype 37 checks focus at PCs 0-6 and updates the selection at
+PCs 7-15. Prototype 6 calls `updateListFocus` at PCs 47-49.
+Prototype 7 translates focus at PCs 79-88 and chooses package/item at
+PCs 109-127. Prototype 16 reads the source index and prototype 20 maps
+list 1 to package 1. Prototype 34 reaches Back at PCs 12-32. Prototype 35
+separates numeric-editor Cancel at PCs 0-7 from normal Cancel at
+PCs 19-21. Prototype 32 implements step-2 Back at PCs 14-23.
+The installed template's decoded element lines 7-43 hold the row,
+64-82 hold its ListBox template, and 75-77 hold Selection. The form's
+decoded element lines 68-78 hold the first inventory list. The original
+carriers match the following identities.
+
+| Carrier | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `widget/ItemListWidget.tpl` | 16943 | `ba8b86dbf36558e6086721524833d17528be08b11bf72c062d0b76fd318de7d5` |
+| `widget/SubItemListWidget.form` | 44072 | `b2de27032e31b5266f9ddf593005630387a456257b8ec4bf0851c8881bf56c38` |
+
 ## Retail return arity
 
 The inputs are the retail 1.23b resources identified by the
