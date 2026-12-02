@@ -424,3 +424,104 @@ as Blowfish key and compare a re-encode. Inspect the definition with
 and little-endian end offsets. The nonempty spans agree with the enabled
 slots. PC offsets use the authenticated LPBs and the zero-based convention
 above. No original retail process was run.
+
+## Trade prompt answer operands
+
+STATIC BYTECODE. On the tray's `CommonAskWidget` path, ask type 4 submits
+`executePlayerSystemCommand(24305, nil, answer)`. The shared helper's
+comparison with 24305 reaches the same current-target block as the
+[ordinary offer](#ordinary-offer-target-operands). Its later trade-variation
+call keeps only the getter's first result. The nonnil explicit answer replaces
+position 2. The nine positions after the command object are therefore:
+
+| Position | Value |
+| --- | --- |
+| 1 | Fresh `getConfirmTradeCommandVariation()` first result V |
+| 2 | Submitted answer a |
+| 3-4 | nil, nil |
+| 5 | Current target character T |
+| 6-9 | nil, nil, nil, nil |
+
+T comes from the current cursor getter. Its relationship to the invitation
+host remains unobserved. Position 2 preserves numeric answer 0, and
+position 1 preserves the fresh variation result.
+
+`CommonAskWidget` passes the numbered answer item's parsed value to
+`setAskResult`. The three ordinary answer rows yield 1, 2 and 3, while UI
+Cancel supplies 0. `setAskResult` calls the parent's `processAskResult`
+before requesting `closeWidgetDirect`. On tray ask type 4, both answer 3 and Cancel 0 reach the same 24305 helper with
+that number in position 2, subject to its command gates. The separate
+MainMenu parent filters answer 3, dispatches another answer only when its
+retained `castingSystemCommand` is greater than zero, and then clears that
+field. Its conditional 24305 dispatch therefore has different answer-3
+behavior from the tray.
+
+The trade tray opener passes default answer index 1 to the question.
+`CommonAskWidget.init` also defaults a nil supplied index to 1 and retains
+an explicit nonnil index unchanged. Its after-Show method requests focus for
+the corresponding answer control. A submitted answer enters
+`setAskResult`. Physical delivery and effective focus remain unobserved.
+
+The stock command gates remain material. Each
+`PlayerBaseClass.getSystemCommand` lookup invokes `isEnabled` and returns nil
+for a false or nil result. On its full path the shared system helper performs two such
+lookups and passes each result to `checkActor`. `ConfirmTradeCommand.isEnabled` re-reads the local player's variation
+and requires it to be nonnil and between 30000 and 39999, inclusive.
+The helper then obtains V for the tail above, calls `canCommand`, and proceeds
+to `command` unless that first result is exactly false. `PlayerBaseClass.command`
+checks the combined length of the first two string arguments, requires its own `canCommand` result to
+be exactly true, and submits through `_executeCommand`. The burst-blocker and
+conditional native eligibility gates of the existing command contract apply.
+
+`ConfirmTradeCommand.canFire` separately re-reads the supplied player's
+variation and compares it with position 1 using Lua equality. The
+comparison reads the variation operands alone. Two nil operands satisfy
+`canFire`. `isEnabled` requires a value in its numeric range. A single
+snapshot across the separate reads remains unobserved.
+The player's getter returns nil for an absent trade group or a host player.
+On its other branch it returns the trade group's current variation tuple.
+
+The selected `ConfirmTradeCommand.fire` and inherited `CommandBaseClass.command`
+return false. With the request callback and inherited methods retained, those
+results allow the existing `_onCommandRequest` fallback to forward the full
+tail. Actual descriptor selection, callback delivery, current bindings and
+transport admission remain conditions. Under the canonical
+[native serializer](https://github.com/XIVLegacy/xivl-client-structs/blob/14d9964eb983c25852e5147e1fb2a59254a42fb0/docs/player-command-wire-contract.md),
+ordinary integral V and a with a successfully resolved non-item T would encode
+as two integers, two nils, one control reference and four nils before the
+terminator. This uses 22 bytes of the 128-byte tail. A nil T instead gives
+18 used bytes. Actual packets and equality between the binding reference
+and raw actor ID remain unobserved.
+
+Any type-0 KickEvent has a separate begin path, covered by
+`xivl-decomp:docs/event/event-base-callback-arguments.md`, "KickEvent begin
+path". A selected trade answer-to-kick producer, server acceptance,
+relation transition, trade-window opening and packet ordering remain open.
+
+### Trade answer bytecode locators
+
+PCs and prototype indices are zero-based. Offsets include the Lua header.
+The original LPB and decoded payload sizes and SHA-256 values matched their
+`decodedScriptPath` rows in
+[`retail_lua_coverage.json`](../manifests/retail_lua_coverage.json).
+The named files below are under `lua/scripts/`. Reproduce with
+`tools/retail_script.py`, the pinned unluac disassembler and original Lua 5.1
+instruction fields. The helper and PlayerBase chunks retain the identities
+of [Ordinary offer target operands](#ordinary-offer-target-operands).
+
+| Script and method | Prototype and PCs | Decoded offsets |
+| --- | --- | --- |
+| `widget/desktopwidget_connector.lua`, 24305 target branch | `root/proto280`, 57-59, 65-69 | `0x1EFC7..0x1EFCF`, `0x1EFE7..0x1EFF7` |
+| Same, first variation result | `root/proto280`, 119-121 | `0x1F0BF..0x1F0C7` |
+| `widget/consoleicontraywidget.lua`, `processAskResult` type 4 | `root/proto30`, 25-32 | `0x46EA..0x4706` |
+| `widget/commonaskwidget.lua`, default index | `root/proto0`, 29-35 | `0x1B3..0x1CB` |
+| Same, numbered answer / UI Cancel | `root/proto1`, 5-15 / 18-22 | `0x35C..0x384` / `0x390..0x3A0` |
+| Same, parent answer before close | `root/proto3`, 0-8 | `0x56C..0x58C` |
+| `widget/mainmenuwidget.lua`, parent filter and clear | `root/proto6`, 0-14 | `0x1D36..0x1D6E` |
+| `chara/player/playerbaseclass.lua`, enabled lookup | `root/proto41`, 0-9 | `0x3F66..0x3F8A` |
+| `command/system/confirmtradecommand.lua`, `canFire` | `root/proto0`, 0-6 | `0x126..0x13E` |
+| Same, `fire` / `isEnabled` | `root/proto1`, 0-1 / `root/proto2`, 0-13 | `0x193..0x197` / `0x1C7..0x1FB` |
+| `command/commandbaseclass.lua`, inherited `command` | `root/proto20`, 0-1 | `0x9F5..0x9F9` |
+
+No original retail process was executed. Current getter values, repeated-read
+stability, physical answer delivery and actual outgoing traffic remain UNKNOWN.
