@@ -261,3 +261,93 @@ requests, rollback, locking, validation, ownership mutation, atomicity, or
 persistence. Those behaviors require direct native, packet, or server
 evidence; widget disablement, synchronized presentation, and closure are not
 substitutes.
+
+## Ordinary offer target operands
+
+STATIC BYTECODE. The standard tray's `updateConditionButton` stores 24230
+or 24217 in `Button_Conditions_3` user-work slot 1. The stored value is the
+command ID. On the admitted `processUICommandOperate`
+branch for that Button, the tray reads the stored value and calls
+`DesktopWidget.executePlayerSystemCommand` with only that command ID.
+The branch for `Button_Conditions_4` shares this call. Physical delivery,
+current Button state and a particular selected player remain conditions.
+
+In connector `executePlayerSystemCommand`, both 24217 and 24230 reach the
+shared current-target block. The original jumps establish the shared branch
+that the decompiler renders as empty arms. The helper reads
+`getCurrentTargetCharacter` there. Its getter forwards the current cursor
+result to `_getTargetCharacter`.
+It then calls the player's `canCommand` and, unless the result is exactly
+false, `command` with the same nine-position tail after the command object.
+For the tray call above, the tail is:
+
+| Position | Value |
+| --- | --- |
+| 1-4 | nil, nil, nil, nil |
+| 5 | Current target character T |
+| 6-9 | nil, nil, nil, nil |
+
+For another direct call to this helper with nonnil second or third explicit
+arguments, those values replace positions 1 or 2. This does not move T from
+position 5. The result above concerns the tray's ID-only call. A change of
+current target after the earlier tray update can change T at execution.
+`TradeOfferCommand.canFire` and `TradeOfferCancelCommand.canFire` consume T
+in formal register R6, after command, source and four
+leading argument positions. Their eligibility limits remain those in
+[Invitation and confirmation](#invitation-and-confirmation).
+
+`PlayerBaseClass.command` tests `canCommand` again and requires exactly
+true before the fixed call to `_executeCommand`. That call preserves all
+nine positions. A nil result from the Desktop helper's first check
+permits the Lua method call. The method's own true gate controls native
+entry. If the selected native descriptor delivers
+`_onCommandRequest`, that callback uses open vararg calls for the inherited
+command method, `fire`, and the `_doServerOnCommand` fallback. The fallback
+requires both preceding results to be false or nil. `_onCommandEvent` also
+forwards its full vararg tail to `_callServerOnCommand` on its ordinary path.
+The live descriptor, class overrides, fallback execution and send remain
+unobserved.
+
+The canonical [native fallback and serializer](https://github.com/XIVLegacy/xivl-client-structs/blob/14d9964eb983c25852e5147e1fb2a59254a42fb0/docs/player-command-wire-contract.md)
+consumes the name and command object as envelope inputs and retains the
+remaining argument positions. INFERRED under that admitted fallback and a
+successfully resolved non-item target control: this tray invocation supplies
+four nils, one control reference and four nils before the terminator. This
+uses 14 bytes of the 128-byte typed tail. The target's encoded value is its
+control binding reference. Equality with a raw actor ID is unproved. The
+command object's envelope identity is separate from that fifth argument.
+
+The evidence covers the standard tray. Parsed text and combat commands,
+an actual trade packet, server connector parsing, invitation acceptance,
+relation creation, response order, distance policy and settlement remain
+outside the traced route. The existing generic EventStart route remains conditional
+on its selected descriptor, callback, object bindings and transport gates.
+Cancellation command 24230 here is separate from TradeWidget operation 11.
+
+### Original-bytecode locators
+
+All paths are under `lua/scripts/`, prototype indices and PCs are zero-based,
+and offsets include the Lua chunk header. The exact installed LPB and decoded
+payload identities are the corresponding `decodedScriptPath` rows in
+[`retail_lua_coverage.json`](../manifests/retail_lua_coverage.json).
+The named LPBs were authenticated by size and SHA-256 and decoded with
+`tools/retail_script.py`. The pinned unluac disassembler and the Lua 5.1
+instruction fields independently expose these joins.
+
+| Script and method | Prototype and PCs | Decoded offsets |
+| --- | --- | --- |
+| `widget/consoleicontraywidget.lua`, `updateConditionButton` | `root/proto13`, 34, 49-54 | `0x2F22`, `0x2F5E..0x2F72` |
+| Same, `processUICommandOperate` | `root/proto1`, 78-90 | `0xE28..0xE58` |
+| `widget/desktopwidget_connector.lua`, `executePlayerSystemCommand` | `root/proto280`, 60-69 | `0x1EFD3..0x1EFF7` |
+| Same, matching eligibility and command tails | `root/proto280`, 141-163 | `0x1F117..0x1F16F` |
+| Same, `getCurrentTargetCharacter` | `root/proto33`, 0-3 | `0x91CA..0x91D6` |
+| `chara/player/playerbaseclass.lua`, `command` | `root/proto44`, 29-47 | `0x42D6..0x431E` |
+| Same, `_onCommandRequest` | `root/proto43`, 0-16 | `0x41C3..0x4203` |
+| Same, `_onCommandEvent` server fallback | `root/proto42`, 11-15 | `0x400A..0x401A` |
+| `command/system/tradeoffercommand.lua`, `canFire` target read | `root/proto0`, 12-17 | `0x123..0x137` |
+| `command/system/tradeoffercancelcommand.lua`, `canFire` target read | `root/proto0`, 12-17 | `0x129..0x13D` |
+
+The decisive open vararg and fallback instructions are `VARARG A=10 B=0`
+at request callback PC 15 and `CALL A=6 B=0 C=1` at PC 16. The fixed
+system-command calls use `CALL B=12` at PCs 148 and 163, preserving self,
+the command and all nine tail positions. No original retail process was run.
