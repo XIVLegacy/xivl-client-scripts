@@ -250,6 +250,54 @@ The eight backups, current selection and further admission still apply.
 Actual retail ordering between a package publication, callback and
 physical OK remains unobserved.
 
+#### Close request precedes focused help
+
+STATIC. `updateListFocus` (`root/proto16`, code offset `0x2DCD`)
+requests `getListBoxFocusNum` before inspecting `closeok`. With the latch
+exactly true and `editWidgetOpen==1`, PCs 53-55 request
+`closeItemEdit(true)`. The latch is cleared at PC 57 after that call
+returns. Both later `displayFocusedItemHelp` sites follow this close
+branch. A true submenu can request its hide before the edit close.
+
+`closeItemEdit` (`root/proto66`, code offset `0xB324`) first sets
+`editWidgetOpen` and `chosenOperation` to zero at PCs 1 and 3. It can
+close a materia child before resolving `ItemEditWidget`. A nonnil child
+requests `DesktopWidget.closeChildWidget` at PC 19. Passing true skips
+this handler's own `updateWindowDisplay` and `selectedBorder` calls,
+which require a nil argument. The caller can still reach focused help
+after the close branch.
+
+The connector repeats the named-child lookup. The direct close rejects
+a nil child or an exact-false `_isAlive` result. The route is
+`root/proto537 -> root/proto527 -> root/proto528 -> root/proto526
+-> root/proto525`. The recursive helper requests descendant closes
+before the current close decision. After an exact-true recursive result,
+the local helper reads the thread owner again and requests a close on a
+nonnil result.
+[Connector close requests](content-director-ui-contracts.md#closewidgetrecursive-traversal-and-owner-result).
+
+The stock `ItemEditWidget` has no close or `processClosing` override.
+If the reached calls resolve to the inherited base methods,
+`WidgetBaseClass.close` (`widgetbaseclass_common.lua`, `root/proto38`,
+PCs 0-6) requests input disabled, calls the empty base `processClosing`,
+then requests `_delete`.
+The [native delete contract](https://github.com/XIVLegacy/xivl-client-structs/blob/14d9964eb983c25852e5147e1fb2a59254a42fb0/docs/fade-actor-group-native-contract.md#widget-delete-override)
+keeps deletion admission and completion separate.
+
+INFERRED. After the earlier observer, row, detail and lookup calls
+return normally on this branch, a chosen-slot callback can issue the
+edit close request before focused-help rebuilding. A nonempty replacement
+first reaches both Desktop row/detail writers through
+`setItemToXmlLight` (`root/proto29`, PCs 107 and 118), before the
+package-and-slot latch. Callback success, suspension, modal removal
+and physical OK ordering remain separate conditions. See the
+[native invocation and input order](https://github.com/XIVLegacy/xivl-decomp/blob/da9738984dffcc302c1aff73f845d557019851e6/docs/net/retainer-item-storage.md#callback-invocation-and-ordinary-input-order).
+
+The prototype offsets and operands above can be reproduced with the
+LPB decoder and `ChunkReader` in `tools/build_quest_contracts.py`.
+The carrier and decoded payload identities are in
+`manifests/retail_lua_coverage.json`.
+
 ## Sort choice route
 
 STATIC. `Button_Sort` in `ItemSubWidget.processUICommandOperate`
