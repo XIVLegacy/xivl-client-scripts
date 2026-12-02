@@ -214,3 +214,26 @@ Sources for those reused boundaries: `xivl-decomp:docs/input/keyboard-movement-b
 `xivl-decomp:docs/input/player-movement-command-origin.md`,
 `xivl-client-structs:docs/desktop-native-call-contract.md:59-86,155-173`, and
 `xivl-client-structs:docs/user-config-store-contract.md:325-436`.
+
+## Configuration menu entry and native label boundary
+
+OBSERVED. The [Configuration opener](config-sound-widget-contract.md#configuration-menu-opener)
+identifies ConfigWidget's LPB and decoded-payload provenance. In that same
+resource, `root/proto0` (`main/f0`) PCs 24-26 register `Button_KeyBoard`
+through `setConfirmCondition`. In `root/proto2` (`main/f2`), PC81 tests that
+exact sender, and PCs 83-88 request
+`desktopWidget:openChildWidget("ConfigKeyboardWidget", self, true)` with
+CALL B=5,C=1, discarding results. No extra initializer operand is supplied.
+Parent identity, child creation and visibility remain under the
+[common creation contract](content-director-ui-contracts.md#openwidgetlocal-creation-request).
+
+The selected installed form, info bindings and conditional native KeyName
+producer have their canonical evidence in the
+[native key-label finding](https://github.com/XIVLegacy/xivl-decomp/blob/36b25c8d636df9469a29ff3c9c115e2bf90a7bff/docs/input/player-movement-command-origin.md#selected-configkeyboardwidget-key-labels).
+That boundary does not establish the current profile or map values,
+resolved localized labels, usable rebinding, save or persistence. The Lua
+opener requests do not prove a loaded or rendered child.
+
+Reproduce the selected opener through the authenticated parent LPB and the
+repository decoder and disassembler above, using zero-based prototype PCs.
+No retail process was executed.
