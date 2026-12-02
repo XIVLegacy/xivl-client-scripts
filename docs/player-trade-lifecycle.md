@@ -351,3 +351,76 @@ The decisive open vararg and fallback instructions are `VARARG A=10 B=0`
 at request callback PC 15 and `CALL A=6 B=0 C=1` at PC 16. The fixed
 system-command calls use `CALL B=12` at PCs 148 and 163, preserving self,
 the command and all nine tail positions. No original retail process was run.
+
+## Stock offer button and command name
+
+MEASURED. The standard `client/sqwt/widget/ConsoleIconTrayWidget.form`
+lines 56 and 57 declare `Button_Conditions_3` and `Button_Conditions_4`
+as sibling Buttons in the same condition StackPanel. Both name
+`UILuaCommands.Operate`, style `BTN_null` and template
+`ControlTemplate_Button_ConditionsIcon`. The first declares local
+`SqwtDesignData.StringValue0` as `0`, the party neighbour as `858`. The
+shared template starts at line 133 of `ConsoleIconTrayWidget.tpl`. Its
+`IconControl_Icon` and `Label_HoverEffect` each declare Width and Height 24.
+The IconControl reads `SqwtDesignData.StringValue0` from its templated
+parent. These are declared sizes and binding sources. The painted and hit
+rectangles and actual pointer delivery remain unobserved.
+
+| Carrier under `client/sqwt/widget` | Bytes | SHA-256 | Decoded SHA-256 |
+| --- | ---: | --- | --- |
+| `ConsoleIconTrayWidget.form` | 11166 | `180b7d709e588ec86fccead327aec813d4baab5b41ead05d2610cf318e787a0d` | `efbf73d1ac6307ca4983e9eeaf3170ab507d48e012d4c797ae360119d49d5f3e` |
+| `ConsoleIconTrayWidget.tpl` | 20238 | `f3c362bb64d9e9b07dd60b2ba95e1b868640e43c82558b83c24d1fd32d3378f1` | `9f1f5a2c79c2d8b35ea0d0b510c5536bcb43464da236ce1f9dea665f01937386` |
+
+STATIC BYTECODE. `ConsoleIconTrayWidget.init` calls `setConfirmCondition`
+with `Button_Conditions_3` at `root/proto0` PCs 84-86 (`0x697..0x69F`).
+The neighbour's call is at PCs 87-89 (`0x6A3..0x6AB`).
+`widgetbaseclass_common.lua` `root/proto56` PCs 0-4 (`0x432F..0x433F`)
+requests `_setUICommandCondition(control, "UILuaCommands.Operate", 5)`.
+The offer update requests icon 856 and the cancel update requests icon 857
+at `root/proto13` PCs 40-43 and 25-28 respectively. The same prototype
+leaves the condition gate false by default. On the local
+`isDead() == false` branch it copies the offer or cancel eligibility
+at PCs 110-122, then calls
+`setButtonMask("Button_Conditions_3", gate)` at PCs 149-152
+(`0x30EE..0x30FA`). Command ID storage and Operate use the
+[ordinary target writer](#ordinary-offer-target-operands).
+
+MEASURED. The installed `command` sheet block beginning at 24000 has 1000
+slots. Its ordered column indices are `26, 28, 29, 30, 31, 32, 33, 34`.
+Index 29 is a little-endian signed dword at row offset `+2`. The three rows
+below are enabled. Their spans are half-open offsets in the data DAT.
+
+| Row | Span | Column 29 |
+| --- | --- | ---: |
+| 24217 | `0xBB..0xC6` | -1 |
+| 24230 | `0x14A..0x155` | -1 |
+| 24305 | `0x210..0x21B` | -1 |
+
+| DAT under `data/01/03` | Role | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| `00/A3.DAT` | SSD definition | 2641 | `e43c4cd453470e0c1e073751f8c6f487dcb653ea2351bb3045f0980d7c132eef` |
+| `03/86.DAT` | row data | 561 | `a90599744616028dd412f1d0d4a73514f18ec2dc467969d05f3a8c8bab206218` |
+| `03/87.DAT` | enabled ranges | 56 | `fc183a07652164501580ab136f2c36c4031f9efcf3b4783f4a943b3ffcb99585` |
+| `03/88.DAT` | row end offsets | 4000 | `3bd45500147b4a7855d4ac9d4f212db2d1b3bc90280637426cff8d9673eb5844` |
+
+STATIC BYTECODE. The three command classes derive from
+`SystemCommandBaseClass`. `CommandBaseClass.getPriority`, `root/proto10`
+PCs 0-2 (`0x686..0x68E`), requests `getCommandData(29)`. Its inherited
+`isDesktopCommandMode` returns false (`root/proto13` PCs 0-1,
+`0x747..0x74B`). On the standard system-command arm of
+`CharaBaseClass.getCommandName`, `root/proto17` PCs 53-62
+(`0x13A0..0x13C4`) check the class and choose `commandRequest` when priority
+is -1. The later `WidgetOpenCommand` and `MacroCommand` overrides are
+separate classes. This identifies the Lua name for these installed commands
+with their shipped class hierarchy. The
+[clientbound descriptor registration](https://github.com/XIVLegacy/xivl-client-structs/blob/14d9964eb983c25852e5147e1fb2a59254a42fb0/docs/command-descriptor-registration.md#definitions-and-construction)
+records the shared `commandRequest` definition and its conditional class.
+The actual selected native descriptor, runtime class overrides, input
+admission, send and server response remain unobserved.
+
+Authenticate the SQEX carriers, decode after byte 8 with the exact basename
+as Blowfish key and compare a re-encode. Inspect the definition with
+`xivl inspect --as ssd` and read the named block's run-length enable ranges
+and little-endian end offsets. The nonempty spans agree with the enabled
+slots. PC offsets use the authenticated LPBs and the zero-based convention
+above. No original retail process was run.
