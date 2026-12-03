@@ -184,6 +184,28 @@ Evidence: `lua/scripts/widget/tradewidget.lua`,
 `lua/scripts/widget/desktopwidget_connector.lua`, and
 `lua/scripts/command/system/tradeexecutecommand.lua`.
 
+### Clear a local offer
+
+STATIC. The normal and SD Trade forms declare `Button_Clear` in row 1
+of the source grid at decoded lines 113 and 138. It selects
+`UILuaCommands.Operate`, the ButtonHelp template and `BTN_basis_light`.
+`TradeWidget.init` prototype 0, PCs 284-286, registers the button
+through `setButtonEvents`. The common `setConfirmCondition` helper in
+prototype 56, PCs 0-4, supplies Operate and condition priority 5.
+
+`TradeWidget.processUICommandOperate` prototype 19, PCs 0-38, declines
+Clear for a finished Trade, nonzero edit mode, a staged operation,
+a reserved slot, a fixed local offer, an active chooser or a pending
+clear. PCs 39-51 count empty local slots 5-8. If any slot is occupied,
+the branch stages operation 2 and sets `clearcount` to four minus the
+empty count.
+
+The command poll takes operation 2 and slot 0 from
+`TradeWidget.getAskResult` at prototype 31, PCs 16-27. The stock local
+item update in prototype 28, PCs 239-250, clears the published slot
+and decrements a positive `clearcount`. The local button alone stages
+the request. The slot contents change when the item publication arrives.
+
 ### Inventory row selection and Back
 
 STATIC. The selected `SubItemListWidget` form imports
