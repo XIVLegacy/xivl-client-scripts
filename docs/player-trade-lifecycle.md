@@ -331,6 +331,30 @@ These are the installed script's effect and gates. The edit still depends
 on a live focus and native command route. This trace establishes no hold
 repeat, keyboard or pad delivery, or acceptance of a multi-unit trade.
 
+### Item detail actor name
+
+STATIC. `TradeWidget.displaySlotItemHelp` prototype 16 calls the existing
+`TradeEditWidget` child's `setActorName` before displaying an occupied
+slot's item help. `TradeEditWidget.setActorName` prototype 58, PCs 0-24,
+uses the local player's name for slots above 4. For the peer slots it
+calls `DesktopWidget.getTradeActorName`, supplies the result to UI text
+230 for `TextBlock_ActorName`, and writes the literal `???` if the result
+is nil.
+
+`DesktopWidget.getTradeActor` in `desktopwidget_connector.lua` prototype
+14, PCs 0-34, reads MyPlayer's group 50002 and returns nil if it is
+absent. It scans the member positions from 1 through `_countMember()`.
+It returns the first member for which `_isExistInClientMember` and
+`_isAlive` return true and whose handle differs from MyPlayer.
+Prototype 15 then passes this handle to `getActorName`. Prototype 8
+calls `_getLocalizedDisplayName` on the result of its actor check when
+that check succeeds.
+
+The peer name therefore depends on the client-visible Trade relation and
+its live actor handles when the item help runs. This lookup does not
+establish which packet creates, retires or updates the group at invitation
+acceptance.
+
 ## Retail return arity
 
 The inputs are the retail 1.23b resources identified by the
