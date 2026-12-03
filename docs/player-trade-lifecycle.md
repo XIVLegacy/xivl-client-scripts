@@ -370,6 +370,57 @@ These are the installed script's effect and gates. The edit still depends
 on a live focus and native command route. This trace establishes no hold
 repeat, keyboard or pad delivery, or acceptance of a multi-unit trade.
 
+### Gil editor and offer lookup
+
+STATIC. `TradeWidget` registers `Button_InputGil` through `setButtonEvents`
+at prototype 0, PCs 287-289. The Operate prologue requires an unfinished
+Trade, `editWidgetMode` equal to 0 and `chosenOperation` equal to -1
+(prototype 19, PCs 0-17). The gil branch also requires no reservation,
+pending choice, fixed local offer or positive Clear counter. It calls
+`findEmptySlot` and stops on its full sentinel, 4. A positive
+`TextBlock_Gil_Source.IntData.Value0` also stops this branch (PCs 113-155).
+
+`openMoneyWindow` in prototype 4 counts empty local slots 5-8 and
+reads one result from `worldMaster:_getMyPlayer():getMoneyOnHand()`.
+The balance check returns early on exact numeric zero. With an empty slot
+and the child `TradeEditWidget`, the remaining path sets the parent's
+`choosing` flag, passes the getter's result to `openMoneyEdit`, makes
+the child modal and focuses it (PCs 0-42).
+
+`TradeEditWidget` prototype 52 sets `listbox` and `editWidgetMode` to 2,
+`listSelectStep` to 1 and `moneyEdit` to true. It sets `num2` to zero
+and copies the balance into `num2max`. It seeds
+`CustomControl_NumberInput_Gil` with minimum, maximum and value zero,
+then writes the range 0 through `num2max` and value `num2` (PCs 0-43).
+It disables `Button_EditCommand` and focuses the numeric control
+(PCs 48-61). The [gil control's parent template](https://github.com/XIVLegacy/xivl-decomp/blob/f14089868fa9f95e8763cb5972897ea5468d5d14/docs/resource/sqwt-number-input-box.md#standard-subitemlistwidget-trigger-owners)
+supplies the Slider `ValueChanged` declaration.
+
+Prototype 41, PCs 23-45, matches the gil control by name, requires
+its `IsKeyboardFocusWithin` property to be true, writes `work.num2`,
+and enables the edit command for a nonzero value. Confirmation forwards
+`tonumber(work.num2)` and `work.playerMoneyIndex` to the parent's
+`setMoney` (prototype 47, PCs 4-11). The parent checks whether the trade
+finished and finds the first empty slot again. On the full-slot sentinel it
+resets `editWidgetMode` and `choosing` and returns. With an empty slot it
+reserves the slot and stages operation 4, the amount and the item index
+(`TradeWidget` prototype 23, PCs 0-27).
+
+For operation 4, `TradeExecuteCommand` prototype 4 requires
+`_hasItemPackage(100)` to return true, sets the result's package to 100
+and starts with item index
+1. It traverses the reported capacity with 1-based indices, calling
+`_getExtendedTemporaryItem` on each index. A non-nil item whose
+`_getCatalogID` returns 1000001 sets the result index and exits the
+scan. Each lookup overwrites the result item register. On exhaustion
+the index remains 1 and the final nil check uses the last lookup result.
+A nil item sets the operation to -1 and the status to false (PCs 45-80).
+The quantity is forwarded through the
+[same result tail](#retail-return-arity) as an item offer.
+
+These branches describe the installed editor and command result. Physical
+gil input delivery, balance changes and server settlement remain open.
+
 ### Item detail actor name
 
 STATIC. `TradeWidget.displaySlotItemHelp` prototype 16 calls the existing

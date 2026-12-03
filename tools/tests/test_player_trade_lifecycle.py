@@ -271,6 +271,39 @@ class PlayerTradeRetailArityTests(unittest.TestCase):
         self.assert_instruction(connector, 0x7D43, (23, 1, 9, 1))
         self.assert_instruction(connector, 0x7E2A, (29, 2, 3, 0))
 
+    def test_gil_editor_forwards_the_balance_and_selected_amount(self) -> None:
+        widget = self.payload("widget/tradewidget.lua")
+        # Child 4 moves the balance into the modal editor call.
+        self.assert_instruction(widget, 0x1255, (11, 3, 2, 263))
+        self.assert_instruction(widget, 0x128D, (0, 7, 3, 0))
+        self.assert_instruction(widget, 0x1291, (28, 5, 3, 1))
+        # Child 23 stages operation 4 and the supplied amount.
+        self.assert_instruction(widget, 0x33B8, (9, 3, 267, 261))
+        self.assert_instruction(widget, 0x33C0, (9, 3, 268, 1))
+
+        edit = self.payload("widget/tradeeditwidget.lua")
+        # Child 52 seeds num2 at zero and sets num2max from the balance.
+        self.assert_instruction(edit, 0x82AE, (9, 3, 270, 260))
+        self.assert_instruction(edit, 0x82B6, (9, 3, 271, 1))
+        self.assert_instruction(edit, 0x82EA, (6, 7, 7, 271))
+        self.assert_instruction(edit, 0x82F6, (28, 3, 6, 1))
+        # Child 41 gates the num2 write, then child 47 forwards it.
+        self.assert_instruction(edit, 0x704C, (23, 0, 3, 259))
+        self.assert_instruction(edit, 0x7058, (9, 3, 266, 1))
+        self.assert_instruction(edit, 0x775C, (6, 5, 5, 261))
+        self.assert_instruction(edit, 0x776C, (28, 2, 4, 1))
+
+    def test_gil_offer_scans_the_currency_package_for_the_catalog_entry(self) -> None:
+        command = self.payload("command/system/tradeexecutecommand.lua")
+        # Child 4 selects package 100 and forwards the matching 1-based index.
+        self.assert_instruction(command, 0x621, (23, 0, 10, 268))
+        self.assert_instruction(command, 0x63D, (1, 6, 0, 14))
+        self.assert_instruction(command, 0x64D, (28, 11, 3, 2))
+        self.assert_instruction(command, 0x671, (28, 17, 4, 2))
+        self.assert_instruction(command, 0x689, (23, 0, 17, 274))
+        self.assert_instruction(command, 0x691, (0, 7, 16, 0))
+        self.assert_instruction(command, 0x69D, (23, 0, 9, 267))
+
     def test_zero_trade_variation_is_nil_and_tag_updates_refresh(self) -> None:
         payload = self.payload("group/relationgroup/traderelationgroup.lua")
         # Child 2 branches on zero and returns one nil without reading a member.
