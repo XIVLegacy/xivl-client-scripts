@@ -304,6 +304,33 @@ class PlayerTradeRetailArityTests(unittest.TestCase):
         self.assert_instruction(command, 0x691, (0, 7, 16, 0))
         self.assert_instruction(command, 0x69D, (23, 0, 9, 267))
 
+    def test_gil_edit_back_releases_the_child_and_resets_the_parent(self) -> None:
+        edit = self.payload("widget/tradeeditwidget.lua")
+        # Child 34 selects mode 2 Back, then child 44 restores the parent.
+        self.assert_instruction(edit, 0x634D, (23, 0, 5, 264))
+        self.assert_instruction(edit, 0x6369, (29, 5, 2, 0))
+        self.assert_instruction(edit, 0x743B, (28, 2, 3, 1))
+        self.assert_instruction(edit, 0x745F, (28, 2, 4, 1))
+        self.assert_instruction(edit, 0x7467, (9, 2, 268, 269))
+        widget = self.payload("widget/tradewidget.lua")
+        self.assert_instruction(widget, 0x36BC, (9, 1, 265, 266))
+        self.assert_instruction(widget, 0x36C4, (9, 1, 267, 260))
+
+    def test_readiness_uses_separate_source_and_destination_controls(self) -> None:
+        widget = self.payload("widget/tradewidget.lua")
+        # Children 13 and 14 send Fixed and Reedit to different TextBlocks.
+        self.assert_instruction(widget, 0x1D1E, (1, 5, 0, 31))
+        self.assert_instruction(widget, 0x1D26, (28, 3, 4, 1))
+        self.assert_instruction(widget, 0x1D4A, (28, 3, 4, 1))
+        self.assert_instruction(widget, 0x1FA4, (1, 4, 0, 5))
+        self.assert_instruction(widget, 0x1FAC, (28, 2, 4, 1))
+        self.assert_instruction(widget, 0x1FD8, (28, 2, 4, 1))
+        # Child 15 selects the same fixed Label style and distinct direction styles.
+        self.assert_instruction(widget, 0x20B8, (1, 4, 0, 5))
+        self.assert_instruction(widget, 0x20C8, (1, 4, 0, 7))
+        self.assert_instruction(widget, 0x210C, (1, 4, 0, 5))
+        self.assert_instruction(widget, 0x211C, (1, 4, 0, 13))
+
     def test_zero_trade_variation_is_nil_and_tag_updates_refresh(self) -> None:
         payload = self.payload("group/relationgroup/traderelationgroup.lua")
         # Child 2 branches on zero and returns one nil without reading a member.
