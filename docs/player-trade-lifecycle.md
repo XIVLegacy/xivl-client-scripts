@@ -35,6 +35,23 @@ during-offer state and command 24217 when the target is offerable. Those target
 predicates and the command labels are presentation gates, not proof of a
 server-side invitation state machine.
 
+### Inactive invitation variation
+
+STATIC. `TradeRelationGroup.getCommandVariation` prototype 2, PCs 0-6,
+returns nil when its bound `work._globalTemp.variableCommand` value is 0.
+Otherwise it scans the group positions for the synchronized host and
+returns the variation and that member's localized display name
+(PCs 7-29). `TradeRelationGroup._onUpdateWork` prototype 3 calls the
+superclass first and refreshes the Desktop Trade confirmation on
+`_init` or the `work` / `confirmGroupCommand` tag (PCs 0-18).
+
+The invitation lookup and [item detail actor lookup](#item-detail-actor-name)
+read separate parts of the same group. A bound variation of 0 suppresses
+the invitation even while a client-visible group has live members. The
+script branches leave the acceptance packet order unknown. The retained
+54-capture corpus contains 365 decoded group headers, with zero headers
+of type 50002. [Group header census](https://github.com/XIVLegacy/xivl-captures/blob/de74f5196b54404183000d3ba60d08d3470d7c8f/studies/group-combat-wire-contracts/derived/group-headers.csv)
+
 Evidence: `lua/scripts/command/system/tradeoffercommand.lua`,
 `lua/scripts/command/system/tradeoffercancelcommand.lua`,
 `lua/scripts/command/system/confirmtradecommand.lua`,

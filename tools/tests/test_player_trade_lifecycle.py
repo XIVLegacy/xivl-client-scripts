@@ -271,6 +271,19 @@ class PlayerTradeRetailArityTests(unittest.TestCase):
         self.assert_instruction(connector, 0x7D43, (23, 1, 9, 1))
         self.assert_instruction(connector, 0x7E2A, (29, 2, 3, 0))
 
+    def test_zero_trade_variation_is_nil_and_tag_updates_refresh(self) -> None:
+        payload = self.payload("group/relationgroup/traderelationgroup.lua")
+        # Child 2 branches on zero and returns one nil without reading a member.
+        self.assert_instruction(payload, 0x3E1, (23, 0, 1, 259))
+        self.assert_instruction(payload, 0x3E9, (3, 1, 1, 0))
+        self.assert_instruction(payload, 0x3ED, (30, 1, 2, 0))
+        # Child 3 compares _init and work/confirmGroupCommand before the calls.
+        self.assert_instruction(payload, 0x51E, (23, 0, 2, 258))
+        self.assert_instruction(payload, 0x52E, (28, 3, 2, 1))
+        self.assert_instruction(payload, 0x536, (23, 0, 1, 261))
+        self.assert_instruction(payload, 0x53E, (23, 0, 2, 262))
+        self.assert_instruction(payload, 0x54E, (28, 3, 2, 1))
+
 
 if __name__ == "__main__":
     unittest.main()
