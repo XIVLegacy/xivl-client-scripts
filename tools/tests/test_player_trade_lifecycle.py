@@ -284,6 +284,16 @@ class PlayerTradeRetailArityTests(unittest.TestCase):
         self.assert_instruction(payload, 0x53E, (23, 0, 2, 262))
         self.assert_instruction(payload, 0x54E, (28, 3, 2, 1))
 
+    def test_trade_clear_stages_an_operation_and_waits_for_publication(self) -> None:
+        widget = self.payload("widget/tradewidget.lua")
+        self.assert_instruction(widget, 0x997, (28, 1, 3, 1))
+        self.assert_instruction(widget, 0x269A, (9, 6, 261, 270))
+        self.assert_instruction(widget, 0x26A6, (9, 6, 267, 7))
+        self.assert_instruction(widget, 0x4C2D, (30, 1, 6, 0))
+        self.assert_instruction(widget, 0x3EA2, (13, 7, 7, 267))
+        base = self.payload("widget/widgetbaseclass_common.lua")
+        self.assert_instruction(base, 0x433F, (28, 2, 5, 1))
+
 
 if __name__ == "__main__":
     unittest.main()
