@@ -418,6 +418,13 @@ A nil item sets the operation to -1 and the status to false (PCs 45-80).
 The quantity is forwarded through the
 [same result tail](#retail-return-arity) as an item offer.
 
+Operate from `Button_EditBack` in mode 2 displays help rows 3308 and
+3309 and calls `backtoParent` (`TradeEditWidget` prototype 34, PCs 12-28).
+With a parent present, prototype 44, PCs 18-31, releases the child modal,
+calls the parent's `doNothing` and `displaySlotItemHelp`, focuses the parent
+and clears `moneyEdit`. The parent clears its `choosing` flag and
+`editWidgetMode` in prototype 25, PCs 43-47.
+
 These branches describe the installed editor and command result. Physical
 gil input delivery, balance changes and server settlement remain open.
 
@@ -551,6 +558,48 @@ update, or packet follows a successful cancellation or completion.
 
 Evidence: `lua/scripts/widget/tradewidget.lua` and
 `lua/scripts/command/system/tradeexecutecommand.lua`.
+
+### Readiness styles and sound
+
+STATIC. `TradeWidget` prototype 13, PCs 5-21 and 63-78, switches between
+`Button_OK` plus `Button_Cancel` and `Button_Reedit` as local readiness
+changes. The same branch disables Clear when fixed and enables it again on
+re-edit. Prototypes 13 and 14 send `Fixed` on a false-to-true transition
+and `Reedit` on true-to-false. The local command targets
+`TextBlock_Source` (prototype 13, PCs 94-110). The remote command targets
+`TextBlock_Destination` (prototype 14, PCs 2-20).
+
+Prototype 15 reads the two readiness flags independently and selects the
+matching styles.
+
+| Owner | Open for editing | Fixed |
+| --- | --- | --- |
+| `Label_Source`, `Label_Destination` | `LAB_basis_ContentWindow` | `LAB_trade_ContentWindow_H` |
+| `Border_Trade_1` | `BOD_trade_directionIconUp_N` | `BOD_trade_directionIconUp_H` |
+| `Border_Trade_2` | `BOD_trade_directionIconDown_N` | `BOD_trade_directionIconDown_H` |
+
+The default style sheet has a `Frame` part for each selected style. The
+fixed frame uses the same named skin as the fixed style. For `Button_Clear`,
+the declared `BTN_basis_light` has a disabled `BTN_basis_light_D` row.
+
+Both installed Trade forms keep the readiness TextBlocks collapsed. Each
+selects `ControlTemplate_Se` at standard form lines 29 and 112 or SD form
+lines 35 and 137. The selected template has only command triggers.
+`Fixed` plays sound 40 and `Reedit` plays sound 39 in both dictionaries
+(lines 13-20). The standard dictionary also declares `Disable` with sound
+41 at lines 21-23.
+
+The SQWT inputs below were decoded by basename Blowfish, checked by a
+byte-for-byte round trip and parsed as XML. The LPB locators use zero-based
+prototype indices and PCs.
+
+| Installed SQWT path | Container bytes | Container SHA-256 |
+| --- | ---: | --- |
+| `widget/TradeWidget.form` | 17831 | `bb21950519095bf1d6f36fdcf654102ef9fd31cd312bf656a1d769f0863f5da0` |
+| `widget/TradeWidget.sd.form` | 16013 | `77b5cd23c092398b6b171a7e474b10a804aeb1634886b121e9c54f9557be451b` |
+| `widget/TradeWidget.tpl` | 1148 | `3d1f6044f99e90d57a7c79388dbe30076f4fece23b12ee66b4e172aebd91c5ed` |
+| `widget/TradeWidget.sd.tpl` | 1079 | `b27a354c37fb06306091ee772cf500f72c8808f5c50fdc4ce225f57b8afb5c60` |
+| `common/default.style` | 353783 | `632b314cb2257fcbee42d4b002989a58dfeb42e64af864c1f5356336dc233dc0` |
 
 ## Closure and authority boundary
 
