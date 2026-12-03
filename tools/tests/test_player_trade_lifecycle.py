@@ -243,6 +243,21 @@ class PlayerTradeRetailArityTests(unittest.TestCase):
         self.assert_instruction(payload, 0x701, (0, 16, 7, 0))
         self.assert_instruction(payload, 0x705, (30, 10, 8, 0))
 
+    def test_trade_edit_preserves_the_focused_quantity(self) -> None:
+        payload = self.payload("widget/tradeeditwidget.lua")
+        # Child 1 registers the quantity control and child 7 sets its range.
+        self.assert_instruction(payload, 0xD34, (28, 2, 4, 1))
+        self.assert_instruction(payload, 0x1EAF, (28, 12, 6, 1))
+        # Child 38 forwards the value and source to child 41.
+        self.assert_instruction(payload, 0x697E, (0, 8, 4, 0))
+        self.assert_instruction(payload, 0x6982, (0, 9, 2, 0))
+        # Child 41 checks focus before writing work.num1.
+        self.assert_instruction(payload, 0x6FF0, (23, 0, 3, 259))
+        self.assert_instruction(payload, 0x6FFC, (9, 3, 261, 1))
+        # Child 45 forwards the numeric conversion to the parent's setItem.
+        self.assert_instruction(payload, 0x75C8, (28, 6, 2, 0))
+        self.assert_instruction(payload, 0x75CC, (28, 2, 0, 1))
+
 
 if __name__ == "__main__":
     unittest.main()

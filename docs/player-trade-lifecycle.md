@@ -302,6 +302,35 @@ Prototype indices and PCs in this section are zero based. The
 pins the installed Trade scripts, WidgetBase classes,
 `widget/desktopwidget_itemdetail.lua`, and `item/itembaseclass_common.lua`.
 
+### Inventory quantity changes
+
+STATIC. `TradeEditWidget.init` subscribes `CustomControl_NumberInput` and
+`CustomControl_NumberInput_Gil` to `NumberInputBox.ValueChanged` at
+prototype 1, PCs 226-233. The common WidgetBase helper passes priority 5
+to `_setUICommandCondition` at prototype 55, PCs 0-4. The ordinary item
+control uses the [selected Slider Style](https://github.com/XIVLegacy/xivl-decomp/blob/f14089868fa9f95e8763cb5972897ea5468d5d14/docs/resource/sqwt-number-input-box.md#standard-subitemlistwidget-trigger-owners)
+to supply its integer Value to the command.
+
+Prototype 1, PCs 309-314, seeds the item control with minimum, maximum
+and current value 1. After inventory focus picks an item, prototype 7,
+PCs 138-170, reads the selected row's `stackCount`, uses it in the displayed
+stack text, caps the editable maximum at 999 for a crystal, and seeds the
+item range with minimum 1 and value 1. Prototype 3, PCs 0-12, writes Minimum
+before Maximum and Value.
+
+Prototype 38, PCs 0-6 and 84-89, requires the TradeEdit widget to pass its
+keyboard-focus check and forwards the command's integer and source name to
+`updateNumber`. For `CustomControl_NumberInput`, prototype 41, PCs 0-22,
+requires the named control's `IsKeyboardFocusWithin` to be exactly true. It
+writes the value to `work.num1` and enables `Button_EditCommand` when that
+value is nonzero. The numeric branch does not repeat the item eligibility
+checks in prototype 33. Select consumes `tonumber(work.num1)` in prototype
+45, PCs 19-23, with the package and position from the selected row.
+
+These are the installed script's effect and gates. The edit still depends
+on a live focus and native command route. This trace establishes no hold
+repeat, keyboard or pad delivery, or acceptance of a multi-unit trade.
+
 ## Retail return arity
 
 The inputs are the retail 1.23b resources identified by the
