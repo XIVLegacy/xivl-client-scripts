@@ -887,6 +887,38 @@ of [Ordinary offer target operands](#ordinary-offer-target-operands).
 No original retail process was executed. Current getter values, repeated-read
 stability, physical answer delivery and actual outgoing traffic remain UNKNOWN.
 
+## Main-menu offer withdrawal
+
+STATIC BYTECODE. DesktopWidget.isTargetDuringTradeOffer obtains the main
+target character and calls isOtherPlayer with that target. An exact false
+answer returns false. The other path reads MyPlayer and calls
+hasRelationGroup with selector 50002 and the main target as the subject.
+The [actor-subject branch](https://github.com/XIVLegacy/xivl-client-structs/blob/0bb74598fc339ad7d75b16fd19ff48e799125d02/docs/nameplate-group-native-contract.md#L416-L424)
+uses the group's member test.
+
+MainMenuWidget.updateSystemCommand tests that predicate and, on the
+truthy branch, passes 24230, 1104 and 264 to addSystemCommand.
+The 24230 branch of addSystemCommand selects help row 74621.
+The list setter stores the command ID in SystemMenu.SystemCommandID
+for the row. On the ordinary system-command fallback, executeCommand
+passes its command and info arguments to the Desktop helper. That helper
+re-reads the current target for the command tail described in
+[Ordinary offer target operands](#ordinary-offer-target-operands).
+The menu predicate's main-target input and the helper's current-target
+input are separate reads. The group lifetime, command dispatch gates and
+actual withdrawal remain outside this trace.
+
+The original LPB and decoded payload identities match their rows in
+[the retained corpus manifest](../manifests/retail_lua_coverage.json).
+Reproduce with the Lua 5.1 reader in tools/build_quest_contracts.py.
+
+| Script path below lua/scripts | Prototype and PCs | Decoded offsets |
+| --- | --- | --- |
+| widget/desktopwidget_connector.lua, main-target membership predicate | root/proto264, 0-15 | 0x1DDC5..0x1DE01 |
+| widget/mainmenuwidget.lua, add the 24230 row | root/proto12, 87-95 | 0x27B9..0x27D9 |
+| Same, read command/help branch and store row command ID | root/proto17, 146-149 and 187-192 | 0x423C..0x4248 and 0x42E0..0x42F4 |
+| Same, forward command and info | root/proto16, 237-240 | 0x3BC5..0x3BD1 |
+
 ## Peer slot help input
 
 The installed normal and SD Trade forms declare `Button_Slot_1` through
