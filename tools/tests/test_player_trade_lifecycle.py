@@ -258,6 +258,19 @@ class PlayerTradeRetailArityTests(unittest.TestCase):
         self.assert_instruction(payload, 0x75C8, (28, 6, 2, 0))
         self.assert_instruction(payload, 0x75CC, (28, 2, 0, 1))
 
+    def test_peer_item_name_reads_the_current_trade_actor(self) -> None:
+        edit = self.payload("widget/tradeeditwidget.lua")
+        # Child 58 calls getTradeActorName and branches on nil.
+        self.assert_instruction(edit, 0x8A38, (11, 2, 2, 262))
+        self.assert_instruction(edit, 0x8A40, (23, 1, 2, 263))
+        connector = self.payload("widget/desktopwidget_connector.lua")
+        # Child 14 selects the group and checks membership, life and identity.
+        self.assert_instruction(connector, 0x7CDB, (11, 2, 1, 258))
+        self.assert_instruction(connector, 0x7D1F, (23, 0, 9, 264))
+        self.assert_instruction(connector, 0x7D3B, (23, 0, 10, 264))
+        self.assert_instruction(connector, 0x7D43, (23, 1, 9, 1))
+        self.assert_instruction(connector, 0x7E2A, (29, 2, 3, 0))
+
 
 if __name__ == "__main__":
     unittest.main()
