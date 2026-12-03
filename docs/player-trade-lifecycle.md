@@ -694,3 +694,87 @@ of [Ordinary offer target operands](#ordinary-offer-target-operands).
 
 No original retail process was executed. Current getter values, repeated-read
 stability, physical answer delivery and actual outgoing traffic remain UNKNOWN.
+
+## Peer slot help input
+
+The installed normal and SD Trade forms declare `Button_Slot_1` through
+`Button_Slot_4` with `IsTabStop=False`, `SqwtStyle=BTN_null` and
+`ControlTemplate_ButtonHelp`. Each contains a `Label_HoverEffect_N`
+with `IsTabStop=True`. The selected normal and SD templates raise
+`UILuaCommands.ButtonFocused` from `Button.MouseEnter` and
+`Button.GotAnchor`. They declare no Click help action and omit SourceName
+and SourceType on those triggers. The
+[qualified event-name study](https://github.com/XIVLegacy/xivl-decomp/blob/38dd61e7c6a94d9c68eb1a89746af49895343598/docs/resource/sqwt-command-parameter-consumer.md#qualified-routedevent-names-and-source-filters)
+owns descriptor resolution and its separate source filters.
+
+`TradeWidget.init` subscribes peer slots 1-4 to `ButtonFocused`, writes
+their slot number to `IntData.Value3` and `CommandParameter`, and explicitly
+sets each Button's local `IsHitTestVisible` to false. The separate source
+slot loop subscribes slots 5-8 to `ChooseSlot`. A peer's declared Command
+therefore does not establish that its script subscribes to that edit action.
+
+`processUICommandDefault` rejects `doesTradeFinish()==true`,
+`editWidgetMode~=0` or `chosenOperation~=-1` before either command branch.
+It also returns when `desktopWidget:checkKeyboardFocused(self)` is exactly
+false. The `ButtonFocused` slot branch reads the subscription sender's
+`IntData.Value3`. For a nonnil value it stores `work.focusedSlot` and calls
+`displaySlotItemHelp` with that slot number. A nil focus-check result is
+not rejected by this exact-false comparison.
+
+After its finish and zero-slot guards, `displaySlotItemHelp` reads the
+slot data. With an empty peer slot and
+`sourceFix` not exactly true, it requests title/help IDs 3323/3324.
+For an occupied slot, a nonnil `TradeEditWidget` child receives
+`setActorName(slot)` and `displayLeftItemHelp(slot,sourceFix)`.
+The latter selects list 8 and index=slot, requests focused item help and
+selects grid 3. A missing child skips these occupied-slot calls.
+
+The peer-data callback `processUpdateTradingItem` returns for a finished
+trade or a missing child. Its occupied path separately writes the item XML
+for list 8/slot, slot data, icon and amount. Its final help refresh
+requires that slot already equal `work.focusedSlot` and that the Desktop
+focus check return exactly true. Initialization sets `focusedSlot` to 5.
+Receiving an occupied peer slot does not by itself select that slot for help.
+
+The [local hit study](https://github.com/XIVLegacy/xivl-decomp/blob/38dd61e7c6a94d9c68eb1a89746af49895343598/docs/resource/sqwt-command-parameter-consumer.md#local-hit-flags-and-child-first-query)
+distinguishes a Button's local false hit flag from pruning its descendants.
+The [A1 descendant-focus profile](https://github.com/XIVLegacy/xivl-decomp/blob/38dd61e7c6a94d9c68eb1a89746af49895343598/docs/input/sqwt-button-local-focus-flags.md#a1)
+retains actual hit and focus admission as conditions. It does not prove that
+the unsized overlay covers every point of the Button. A delivered
+GotAnchor also retains the native visibility and
+[focus-transfer gates](https://github.com/XIVLegacy/xivl-decomp/blob/38dd61e7c6a94d9c68eb1a89746af49895343598/docs/resource/sqwt-window-trigger-order.md#focus-transfer-and-refresh).
+These declarations do not establish that a particular physical click,
+hover or keyboard input reaches the help command, changes native focus,
+or passes the script's Desktop focus check.
+
+### Peer help evidence and locators
+
+The English `tradewidget.lua` and `tradeeditwidget.lua` LPB wrappers and
+decoded payloads match their rows in
+[`retail_lua_coverage.json`](../manifests/retail_lua_coverage.json).
+Pinned unluac disassembly and original Lua 5.1 instruction fields supply
+these zero-based prototype and PC locators:
+
+| Script and method | Prototype and PCs |
+| --- | --- |
+| `widget/tradewidget.lua`, `init` peer subscriptions / slot identity / local hit flag | `root/proto0`, 91-94 / 116-127 / 128-133 |
+| Same, `processUICommandDefault` common guards / ButtonFocused slot read and help call | `root/proto21`, 0-23 / 158-169 |
+| Same, `displaySlotItemHelp` slot read / empty peer text / occupied child calls | `root/proto16`, 12-14 / 33-36 / 38-50 |
+| Same, `processUpdateTradingItem` final icon and conditional help refresh | `root/proto29`, 240-256 |
+| `widget/tradeeditwidget.lua`, `displayLeftItemHelp` | `root/proto50`, 0-36 |
+
+The selected form/template identities below were checked by exact installed
+extraction. Form lines are 37/48/59/70 for the normal peer Buttons and
+43/55/67/79 for SD. Their Label lines are 44/55/66/77 and 51/63/75/87.
+Both template help declarations are at lines 5-10.
+
+| Resource under `client/sqwt/widget` | Raw bytes / SHA-256 | Decoded bytes / SHA-256 |
+| --- | --- | --- |
+| `TradeWidget.form` | 17831 / `bb21950519095bf1d6f36fdcf654102ef9fd31cd312bf656a1d769f0863f5da0` | 17823 / `c0b79cb6601fb42c880c7c0a37308ff89bbe124cb2aae3f4e1f51ed746a038f0` |
+| `TradeWidget.sd.form` | 16013 / `77b5cd23c092398b6b171a7e474b10a804aeb1634886b121e9c54f9557be451b` | 16005 / `1a9d5ea451b2f30579d781cc551fb41d759fc16e636851ebb6019280faedc7fa` |
+| `TradeWidget.tpl` | 1148 / `3d1f6044f99e90d57a7c79388dbe30076f4fece23b12ee66b4e172aebd91c5ed` | 1140 / `ede8924c3de449aeeb8723900cc1a01923c35d70809bba41b058fdde19094a52` |
+| `TradeWidget.sd.tpl` | 1079 / `b27a354c37fb06306091ee772cf500f72c8808f5c50fdc4ce225f57b8afb5c60` | 1071 / `9a09660908f7a0f25882e2e2ff88b53e4b8b62a8da2edc62f936088c38c93220` |
+
+Reproduce using `tools/retail_script.py`, the pinned unluac disassembler
+and `xivl extract-resource` for the four named SQEX carriers. No original
+process, selected hit or accepted native focus was observed.
