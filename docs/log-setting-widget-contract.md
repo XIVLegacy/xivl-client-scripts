@@ -12,7 +12,8 @@ This contract covers the root binding and all 25 own-method windows.
 It does not infer behavior from callers, sibling widgets, native
 implementations, wire code, or an initializer census. Root assignments are
 binding attempts represented by the bytecode; runtime class publication is not
-established here.
+established here. The [opening callers](#opening-callers) are recorded apart
+from the own-method contract.
 
 ## Evidence and pins
 
@@ -111,6 +112,28 @@ the instruction-word hash covers every little-endian instruction word.
 | `setSelectedButton` | 1242-1265 | `A4E1B25A78B3CD5697FCF0BC45F530C36D446CAEEA3A007C5B1760AB7F48BA3C` | 809-815 | 4 | 10 | 11466 | 18 | `0x00000105` | `0x0080001E` | `6D631B09F91009A057DDB4EFD0D04B0A620C5DC31284AE0F6C5A52A5B5606453` |
 | `setTabTitleTextBox` | 1268-1285 | `9A42222CBED6D58EA463551251F38458C7C1B023F40521901220DDA6E6CDBBA0` | 824-828 | 2 | 7 | 11709 | 12 | `0x00000085` | `0x0080001E` | `47190CEF76B76E5794B7A9E5991E9590B96E2FCC1C6A2FAAFBFC1D2F401002D9` |
 | `initSliderBar` | 1288-1307 | `48D3199EAAA266EB914371B9DDF8179217E3DCEB8DBD51435BB0E0787DA2EA4A` | 835-841 | 2 | 8 | 11929 | 13 | `0x0040008B` | `0x0080001E` | `A561E31F370CCA2BCFE0C4C49A3670217766E35618F0AD5BA9E8CE60475E9B52` |
+
+## Opening callers
+
+A search of the 2671 decoded installed scripts for the name `LogSettingWidget`
+found it in this script and in two others. Both callers open it from a
+`processUICommandOperate` method. The source ranges are canonical LF lines.
+
+| Caller source | Method lines | Control | Gate in the method | Request |
+| --- | ---: | --- | --- | --- |
+| `lua/scripts/widget/configwidget.lua` | 144-276 | `Button_ChatFilter` | none for this branch | `desktopWidget:openChildWidget("LogSettingWidget", self, true)` |
+| `lua/scripts/widget/logwidget.lua` | 350-429 | `Button_Command_6` | `desktopWidget:getTutorialMenuType()` is 0 or 3 | `desktopWidget:openMainMenuRootWidget("LogSettingWidget")` |
+
+`configwidget.lua` has 301 lines, 6,224 bytes and SHA-256
+`4DDA5A2F69A920BB1DA4EE84AACE6AE8C2C59D9AB843F43A3375E1BED688BE45`.
+`logwidget.lua` has 1,969 lines, 41,602 bytes and SHA-256
+`5F4F8EBD8F0F4E043AB794420DACE737A6BE576667BD2D50F73D3CFF63DBF6CB`.
+Each `init` registers its Button with `setConfirmCondition`. `ConfigWidget`
+also calls `update` on an open child of the name. The `LogWidget` method shows
+or hides `Grid_ChatMenu`, the chat menu, on `Button_ChatInput`.
+
+These are script requests. The search does not cover a native opener, and it
+does not say how a pointer or key input reaches either Button.
 
 ## Local interaction contract
 
