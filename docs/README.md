@@ -19,6 +19,7 @@ unverified native or server behavior.
 - [Passive-mode command state check](passive-mode-command-contract.md)
 - [Desktop main stat handler and target release](desktop-main-stat-target-release.md)
 - [Standard emote command targets](standard-emote-command-contract.md)
+- [Text command clause census](text-command-clause-census.md)
 - [Selected local echo client request](local-echo-client-request.md)
 - [Echo pronoun conversion requests](echo-pronoun-conversion.md)
 - [Echo text log request](echo-text-log-request.md)
