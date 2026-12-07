@@ -79,6 +79,7 @@ unverified native or server behavior.
 - [Point allotment Ask contract](point-allotment-ask-contract.md)
 - [AddressListWidget local interaction](address-list-widget-contract.md)
 - [LogSettingWidget local settings](log-setting-widget-contract.md)
+- [Tell chat mode, history and reply](tell-chat-mode-and-reply-contract.md)
 - Social widgets: [ignore list](ignore-list-widget-contract.md),
   [address submenu](address-list-subwidget-contract.md),
   [naming dialog](address-list-naming-widget-contract.md),
