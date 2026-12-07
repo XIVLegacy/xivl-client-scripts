@@ -1,0 +1,132 @@
+# Text command clause census
+
+`DesktopWidget.executeTextCommandLocal` dispatches on the numeric row key of
+`xtx__textCommand`. The tables below list the main requests of each of the 125
+rows. State reads, operand helpers such as `getSubCommandID` and
+`getSwitchFlag`, and confirmation messages are listed only where named. The
+tables record Lua call sites and literal operands. Native behavior, helper
+results, server acceptance and displayed output are separate boundaries.
+
+## Guards before dispatch
+
+| Condition | Keys that continue |
+| --- | --- |
+| `work.tutorialFlag` is exactly true | 101-105, 287 |
+| `work.lockUserControl` is exactly true, or subtarget selection is active and the ninth argument is not true | 101-105, 107, 201, 221-223, 234, 242, 287, 330 |
+
+Every other key returns false from the guard. The method returns false when
+the selected clause does not set its result.
+
+## Caller
+
+After the parameter step, `DesktopWidget.executeTextCommand` calls `errorText`
+with the typed line when the method returns false, or when
+`getTextCommandTarget` returns 0 and the method is not called. `errorText`
+calls `printErrorMessage(25301, line)` unless `checkText` returns false.
+`getTextCommandParameter` calls `chat` with the typed line for a nil parsed key
+and `errorText` with the third parser result for a negative one. The second
+parser result counts the numeric words. When one of them has a nil number and a
+string that is not nil, and the key is not 216, it calls `errorText` with the
+typed line.
+
+## Chat, help, clock and log
+
+| Key | Word | Request |
+| --- | --- | --- |
+| 101-105 | `/say` `/shout` `/tell` `/party` `/linkshell` | `chatCommand` with mode 1-5 |
+| 242 | `/emote` | `chatCommand` with mode 6 |
+| 287 | `/chatmode` | `chatCommand` with mode 1-5 and no text, or `printSystemMessage(25305)` |
+| 107 | `/echo` | `convertPronouns`, then `echoText` |
+| 201 | `/?` | `printSystemMessage(25303, id)` |
+| 234 | `/clock` | `printSystemMessage(25304)` with `_getServerTime`, `getGuildleveTime`, `getAnimaTime` and `getBoostTime` values |
+| 228 | `/recast` | `searchCommandSlot`, `getRecastTime`, then `printSystemMessage(32618)` or `(32619)` |
+| 227 | `/wait` | `_wait` |
+| 326 | `/countdown` | `_sendCountDown` |
+
+## Actions, items and character requests
+
+The command ids come from the named `DesktopWidget` helper.
+
+| Key | Word | Request |
+| --- | --- | --- |
+| 216 | `/action` | `searchCommandSlot`, `getCustomCommand`, `command`, then `updateCastGauge` on static widget 7 when `command` returns true, or `printErrorMessage(32711)` |
+| 231 | `/equipaction` | `executePlayerEquipAction` |
+| 232 | `/equip` | `getEquipID`, then `getItemIndex` and `executeCharacterEquipItem`, or `executeCharacterRemoveItem`. Both helpers ready command 12009 |
+| 230 | `/item` | `getItemIndex`, then `executeCharacterUseItem`, which readies command 21007 |
+| 217 | `/battlemode` | `executePlayerActivation`, which readies command 21001 or 21002 |
+| 210 | `/partycmd` | `executePlayerPartyInviteByActor` or `ByName`, `Resign`, `KickByActor` or `ByName`, or `Breakup` |
+| 211, 212 | `/join` `/decline` | `executePlayerPartyConfirm(true)` or `(false)`, which uses command 24303 |
+| 214 | `/away` | `executePlayerSetAway`, which uses system command 24239 |
+| 215, 315 | `/logout` `/shutdown` | `executePlayerLogout(2)` or `(1)`, which uses command 24219 |
+| 219 | `/marking` | `executePlayerTargetMarking`, which reaches `executePlayerPartyTarget` |
+| 240 | `/check` | `executePlayerCheck`, which opens a main menu widget for another player |
+| 241 | `/sit` | `executePlayerSit`, which uses command 24312 |
+| 296 | `/display` | `executePlayerCommand(12013, ...)` |
+| 321 | `/actionqueue` | `executePlayerCommand(12016, 0)`, `(12016, 1)` or `(12016, 2)` |
+| 322 | `/random` | `getSystemCommand(24242)`, then `command` |
+| 328 | `/job` | `executePlayerJobChange`, which executes command 12017 |
+| 330 | `/equiplinkshell` | `executePlayerSetCurrentLinkshell`, which uses command 24236 |
+| 243-286, 309, 314, 317-320, 329, 333, 334 | emote words | `emoteCommand`, which reaches `executePlayerEmote` |
+
+## Targeting, movement and camera
+
+| Key | Word | Request |
+| --- | --- | --- |
+| 221, 222, 308, 312 | `/targetpc` `/targetnpc` `/targetenemy` `/battletarget` | `_setTargetNearestCharacter` with 1, 2, 3 or 4 |
+| 223 | `/assist` | `_getLookAtCharacter` on the target, then `setTargetCharacter(1, ...)` |
+| 224 | `/lockon` | `_getLockonTarget`, then `lockonCurrentTarget` or `_setLockonTarget(nil)` |
+| 226 | `/automove` | `sendDesktopCommand("RaptureCommands.MoveCharacterAutoRun")` |
+| 325 | `/facetarget` | `sendDesktopCommand("UILuaCommands.FaceTarget")` |
+| 302 | `/camera` | `setDefaultCamera`, which sends a `RaptureCommands.TPSCamera` command through `sendDesktopCommand` |
+
+## Windows
+
+| Key | Word | Request |
+| --- | --- | --- |
+| 204 | `/friendlist` | `openMainMenuRootWidget("AddressListWidget")` |
+| 207 | `/blacklist` | `openMainMenuRootWidget("IgnoreListWidget")` |
+| 229 | `/loot` | `setBazaarActor`, then `openMainMenuRootWidget("ItemListWidget")` with list operand 3 |
+| 236 | `/map` | `processCommandMap` |
+| 239 | `/supportdesk` | `openMainMenuRootWidget("SupportDeskWidget")` after `isChinese` |
+| 327 | `/search` | `isButtonEnable(7)` on static widget 1. Unless it returns false, `closeWidgetDirect` on a `PcSearchWidget` that `getWidget(3, ...)` returns, then `openMainMenuRootWidget("PcSearchWidget")` |
+
+## Configuration
+
+`switchConfigParameterOld` calls `_getUserConfig`, `_setUserConfig` and
+`_saveUserConfig`. `switchConfigParameter` calls `getConfigWork`,
+`setConfigWorkWithSave` and `printSystemMessage`.
+
+| Key | Word | Request |
+| --- | --- | --- |
+| 213, 291, 292 | `/names` `/profanity` `/scrollingbattletext` | `switchConfigParameterOld(3, n)` with 7, 8 or 6 |
+| 288-290, 293 | `/shadow` `/dusteffect` `/physics` `/extendeddraw` | `switchConfigParameterOld(5, n)` with 1, 2, 3 or 4 |
+| 294 | `/autolockon` | `switchConfigParameterOld(1, 4)` |
+| 297 | `/textclear` | config 12 or 16, then `updateLogAutoHideTime` |
+| 298 | `/targetmode` | config 13 |
+| 303 | `/targetcursor` | config 32 |
+| 300, 301, 304-307 | `/enemylevel` `/enemyicon` `/uihelp` `/directtarget` `/actionbar` `/enmity` | `switchConfigParameter` with 30, 31, 33, 34, 1 or 35 |
+| 310, 311, 313 | `/uilock` `/macrobar` `/battletargetmode` | `switchConfigParameter` with 37, 41 or 42 |
+| 324, 331, 332 | `/subtarget` `/actionbarhelp` `/actioncancel` | `switchConfigParameter` with 43, 71 or 15 |
+
+## Rows without a clause
+
+Keys 295 (`/areaofeffect`) and 299 (`/hpbar`) reach no request. The method
+returns false for both. Whether the installed sheet enables a key is a data
+question outside this census.
+
+## Source identity and reproduction
+
+The method, script and sheet identities are those of
+[Selected local echo client request](local-echo-client-request.md#source-identity-and-reproduction):
+`root/proto463` of the decoded connector payload at extraction
+`2012.09.19.0001`, canonical source
+`lua/scripts/widget/desktopwidget_connector.lua` with SHA-256
+`9c33f21c1f70a0056147e716d53300634efabe5b744ef6e8690114db21613a01`, and
+`xtx__textCommand.csv` with SHA-256
+`1c67abe0af10f211761a2211d928a5a49bf5a5d02445797be6fd5729fd911660`.
+
+Each clause was read by following the method's original instructions with the
+selector fixed to one row key and both arms of every other comparison taken.
+Requests shared with an unmatched selector were removed. The helper operands
+come from the canonical source of the named helper, and the caller paths from
+the canonical source of the three methods named under Caller.
