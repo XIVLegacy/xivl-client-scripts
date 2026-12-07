@@ -41,6 +41,48 @@ targets the bound actor's `_skip()` while that play call is in progress;
 there is no separate quest-level return branch in this method. This does
 not define the historical server's event-close or warp ordering.
 
+## Skip widget and Cancel
+
+Instruction indexes in this section are zero-based within each prototype.
+`CutSceneSkipWidget.init` (`main/f0` PCs 0-2) calls
+`setConfirmCondition("Button_CutSceneSkip")`, and the child ask above is the
+`processUICommandOperate` branch for that control (`main/f1`).
+`skipDirect` (`main/f3` PCs 0-3) calls
+`sendControlCommand("Button_CutSceneSkip", "UILuaCommands.Operate")`.
+
+The `DesktopWidget` connector reaches `skipDirect` from its
+`UILuaCommands.Cancel` arm (`main/f62` PCs 24-53), which acts when
+`isCutSceneMode()` is exactly true:
+
+| Slot 12 `getArgActor()` | Slot 12 `isShow()` | Call | PCs |
+| --- | --- | --- | --- |
+| nonnull | exactly `true` | slot 12 `skipDirect()` | 42-43 |
+| nonnull | any other value | slot 12 `show()` | 45-46 |
+| `nil` | not read | slot 13 `show()` | 48-52 |
+
+One Cancel therefore shows at most one of slots 12 and 13, and a second
+Cancel over the shown skip widget calls `skipDirect`.
+
+The route from that call to the subscription is recorded in these places, in
+order:
+
+1. `sendControlCommand` forwards to `_sendStoryboardCommand` with a leading
+   nil (`xivl-decomp:docs/script/timed-inform-widgets.md`, the helper table of
+   `widget/widgetbaseclass_common`).
+2. `xivl-client-structs:docs/boot-native-call-contract.md`, section
+   `Storyboard commands`, and
+   `xivl-client-structs:docs/native-input-ui-boundaries.md`, section
+   `Storyboard-command re-execution`: the native looks up the command by name,
+   finds the named element and calls command slot `+8` with that element as
+   the target, inside the native call.
+3. `xivl-decomp:docs/resource/sqwt-command-parameter-consumer.md`, sections
+   `Command name resolution`, `Executed event delivery`, `Button mouse source`
+   and `Subscription gate`: slot `+8` of a routed command raises the preview
+   and executed events at the target, a Button forwards the executed event to
+   its handler store, and that store reaches the subscription.
+
+That no handler marks the preview event handled for this command is INFERRED.
+
 ## PlaneMap cutscene hook
 
 `CutScene._onShowUIClip` passes its third argument to
