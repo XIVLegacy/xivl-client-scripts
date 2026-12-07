@@ -93,6 +93,7 @@ unverified native or server behavior.
 - [Status parameters and party buffs](status-parameters-party-buffs.md)
 - [MonsterAttackWeaponSkill getter profile](monster-attack-weapon-skill-profiles.md)
 - [Monster map-marker selection](monster-map-marker-selection.md)
+- [Monster party nameplate callbacks](monster-party-nameplate-callbacks.md)
 - [NPC map-marker selection](npc-map-marker-selection.md)
 
 ## Quests and events
