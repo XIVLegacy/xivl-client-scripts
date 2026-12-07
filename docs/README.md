@@ -71,6 +71,7 @@ unverified native or server behavior.
 - [ActionMenu page controls](action-menu-page-controls.md)
 - [ActionMenu recast inputs](action-menu-recast-inputs.md)
 - [ActionMenu ShortCutAction route](action-menu-shortcut-action-route.md)
+- [Desktop window shortcut commands](desktop-window-shortcut-commands.md)
 - [Cast gauge lifecycle](cast-gauge-lifecycle.md)
 - [Cast gauge property and command flow](cast-gauge-property-command-flow.md)
 - [PlayerParameter TP consumer contract](player-parameter-tp-consumer.md)

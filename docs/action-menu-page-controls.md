@@ -305,7 +305,11 @@ Observed ActionMenu declarations. Lua's `setOnCursorControl` and
 `getOnCursorControl` at 2729-2757 access the widget-root
 `StringData.Value0` for cursor bookkeeping.
 
-The physical producer of the ActionBar aliases, pad hardware mapping,
-live arrow eligibility and routing, actual peer binding initialization,
-the no-parameter native wrapper lane, and live completion delivery
-remain unresolved.
+The default keyboard producer of the ActionBar aliases is recorded in
+`xivl-decomp:docs/resource/sqwt-command-parameter-consumer.md`, section
+"ActionMenu keyboard aliases", and their script sender in
+[Desktop window shortcut commands](desktop-window-shortcut-commands.md).
+The live recipient of those keys, pad hardware mapping, live arrow
+eligibility and routing, actual peer binding initialization, the
+no-parameter native wrapper lane, and live completion delivery remain
+unresolved.
