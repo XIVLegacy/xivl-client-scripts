@@ -40,14 +40,53 @@ not server handling or quest advancement.
 
 The recovered tray updater compares `getLinkpearlStatus()` with -1, 0,
 1, and 2 and selects hidden icon 293, visible icon 293, visible icon 292,
-and animated icon 291 respectively (lines 906-944). The recovered list
-updater likewise contains icon IDs 291, 292, and 293, but repeats the same
-`isNpcLinkshellChatCalling(id)` condition in two adjacent branches (lines
-132-146). The DesktopWidget status producer has the same duplicated-looking
-predicate. That decompiler ambiguity prevents assigning a second underlying
-flag or a historical calling/extra state to each icon from these bodies
-alone. No Man206-specific NPC LS ID, message pack, sequence transition,
-or successful retail call follows from this UI code.
+and animated icon 291 respectively (lines 906-944).
+[Call state and tray notice](#call-state-and-tray-notice) gives the flags
+behind each value. No Man206-specific NPC LS ID, message pack, sequence
+transition, or successful retail call follows from this UI code.
+
+## Call state and tray notice
+
+The facts below are read from the Lua 5.1 instruction listing
+(`unluac --disassemble`). Prototype paths number the direct children of the
+root from zero and PCs are zero based. They describe script control flow,
+not a drawn frame or server behavior. The `PlayerBaseClass` chunk is
+`chara/player/playerbaseclass`, LPB SHA-256
+`32182274f3886d0cdf6329f8a82e6592790c9b3038e00bebe5b2b38702bbd53e`,
+decoded SHA-256
+`1530dc2b53353888ccc6b47f78920ebd2c2d876335b9968196312153b0db464a`.
+The other chunks are pinned in the table above and in
+[Parley target gate](parley-target-gate.md).
+
+| Method | Prototype and PCs | Behavior |
+| --- | --- | --- |
+| `PlayerBaseClass.hasNpcLinkshell(i)` | `root/proto8` PCs 0-8 | `playerWork.npcLinkshellChatCalling[i]` or else `npcLinkshellChatExtra[i]` |
+| `PlayerBaseClass.isNpcLinkshellChatCalling(i)` | `root/proto9` PCs 0-21 and 23-51 | Two returns. `false, false` unless `hasNpcLinkshell(i)`, otherwise `calling[i]` and then `calling[i] and extra[i]`. A nil `i` runs PCs 23-51 instead, which return whether any held contact is calling and whether any calling one also has the extra flag |
+| `DesktopWidget.getLinkpearlStatus` | `root/proto71` PCs 0-29 | -1 with no held contact. A held contact raises -1 to 0. A true first return sets 1. A true second return sets 2 and ends the scan |
+| `DesktopWidget.processUpdateNpcLinkshellChat` | `root/proto103` PCs 0-15 | Calls `updateQuestLinkPerlIcon` on `getStaticWidget(15)`, then `updateLinkshellList` on a `NpcLinkshellListWidget` that is open at root index 3 |
+| `DesktopWidget.setDefaultWidgetLocation` | `root/proto142` PCs 7-13 | Requests `ConsoleIconTrayWidget` as static widget 15 |
+| `ConsoleIconTrayWidget.updateQuestLinkPerlIcon` | `root/proto19` PCs 0-78 | The table below |
+
+`processUpdateNpcLinkshellChat` begins with a jump over a `return` at PCs
+0-1, so its body runs.
+
+| Status | `Button_QuestLinkPearl` icon | Command to the button | Visibility argument | `setButtonMask` argument |
+| ---: | ---: | --- | --- | --- |
+| -1 | 293 | `UILuaCommands.IconAnimeStop` | false | false |
+| 0 | 293 | `UILuaCommands.IconAnimeStop` | true | false |
+| 1 | 292 | `UILuaCommands.IconAnimeStop` | true | true |
+| 2 | 291 | `UILuaCommands.IconAnimeStart` | true | true |
+
+`setButtonMask` (`root/proto20` PCs 0-22) enables the button with its
+argument and writes opacity 1 and color 1, or opacity 0.7 and color 0.4 for
+false. The tray also calls the updater from `init` (`root/proto0` PC 179)
+and `updateConditionButton` (`root/proto13` PC 173).
+
+`NpcLinkshellListWidget.updateLinkshellList` (`root/proto7` PCs 0-93) takes
+both returns for each row. Both true selects icon 291, help text 75804 and
+`IconAnimeStart` on `Label_IconAnime`. A true first return alone selects
+icon 292, help 75803 and `IconAnimeStop`. Otherwise it selects icon 293 and
+help 75802 and sends no animation command.
 
 ## Linkshell management UI and local command checks
 
@@ -562,7 +601,8 @@ local fields.
 values. It returns the earliest row where both values are true; if there is
 none, it returns the earliest row with the first value true; otherwise it
 returns literal 1 (`root/proto8`, PCs 0-46, offsets `0xDEE`-`0xEA6`). The
-method does not name either returned value's meaning.
+two values are those of `isNpcLinkshellChatCalling` in
+[Call state and tray notice](#call-state-and-tray-notice).
 
 ### Main Menu mode-1 Linkshell list lifetime
 
