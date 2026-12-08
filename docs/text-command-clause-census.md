@@ -38,7 +38,7 @@ typed line.
 | 287 | `/chatmode` | `chatCommand` with mode 1-5 and no text, or `printSystemMessage(25305)` |
 | 107 | `/echo` | `convertPronouns`, then `echoText` |
 | 201 | `/?` | `printSystemMessage(25303, id)` |
-| 234 | `/clock` | `printSystemMessage(25304)` with `_getServerTime`, `getGuildleveTime`, `getAnimaTime` and `getBoostTime` values |
+| 234 | `/clock` | `printSystemMessage(25304)` with the `_getServerTime` value, 59 less its minute of the hour, two `getGuildleveTime` values and two `getAnimaTime` values. It calls `getBoostTime` and does not pass the result |
 | 228 | `/recast` | `searchCommandSlot`, `getRecastTime`, then `printSystemMessage(32618)` or `(32619)` |
 | 227 | `/wait` | `_wait` |
 | 326 | `/countdown` | `_sendCountDown` |
@@ -67,6 +67,30 @@ The command ids come from the named `DesktopWidget` helper.
 | 328 | `/job` | `executePlayerJobChange`, which executes command 12017 |
 | 330 | `/equiplinkshell` | `executePlayerSetCurrentLinkshell`, which uses command 24236 |
 | 243-286, 309, 314, 317-320, 329, 333, 334 | emote words | `emoteCommand`, which reaches `executePlayerEmote` |
+
+## Item words
+
+The parser results of an item word are its number and a second number after it,
+the quality. `getItemIndex(catalog, quality, excludeEquipped)` adds 1 to a
+quality that is not nil, walks package 1 from 1 to `getItemPackageCount(1)` and
+returns the first index that `isEqualItem` accepts, or 0. `isEqualItem`
+requires `_getCatalogID` to equal the catalog, rejects an equipped item when
+the third argument is true and requires `_getNameIndex` to equal a quality that
+is not nil.
+
+`/equip` passes true. With a slot from `getEquipID` and neither a second number
+nor a second string it calls `executeCharacterRemoveItem`. `/item` passes no
+third argument and requests nothing without a target actor.
+`getTextCommandTarget` takes the target token of key 230 from the second
+string.
+
+`ItemBaseClass._onInit` calls `_loadWord("itemName", self:_getCatalogID())` on
+`worldMaster` when `self:_getOwner()` is not nil, and `_onFinalize` calls
+`_unloadWord` under the same test. `NormalItemBaseClass._onInit` and
+`ImportantItemBaseClass._onInit` call the superclass `_onInit`. The
+`_loadWord` and `_unloadWord` entries of `lua/napi_index.json` list no other
+caller for item words. The native lookup over these words is
+`xivl-decomp:docs/input/text-command-parser.md`, "Item word lookup".
 
 ## Targeting, movement and camera
 
@@ -129,4 +153,6 @@ Each clause was read by following the method's original instructions with the
 selector fixed to one row key and both arms of every other comparison taken.
 Requests shared with an unmatched selector were removed. The helper operands
 come from the canonical source of the named helper, and the caller paths from
-the canonical source of the three methods named under Caller.
+the canonical source of the three methods named under Caller. The item classes
+are `item/itembaseclass`, `item/normal/normalitembaseclass` and
+`item/important/importantitembaseclass` in `lua/registry.json`.
