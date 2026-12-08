@@ -257,6 +257,26 @@ window. `setWindowFocus` requests logical focus for a nonempty control
 name and requests keyboard focus only when the current focused widget
 is this receiver (`root/proto8` PCs 0-14).
 
+## Item selector openers
+
+A byte search of every decoded payload in the coverage manifest for
+`EventItemSelectWidget` and `RewardSelectWidget` finds the two widget
+classes themselves and these methods.
+
+| Script and method | Prototype | Form named |
+| --- | --- | --- |
+| `quest/scenario/spl/spl101.lua` `askEgg` | `root/proto1` | `Ask/EventItemSelectWidget` |
+| `quest/scenario/spl/spl0i1.lua` `processEventSUMFES001` | `root/proto2` | `Ask/RewardSelectWidget` |
+| `quest/scenario/spl/spl0i2.lua` `processEventSUMFES001` | `root/proto4` | `Ask/RewardSelectWidget` |
+| `quest/scenario/spl/spl102.lua` `processEventItemSelection` | `root/proto4` | `Ask/RewardSelectWidget` |
+| `chara/npc/populace/populacenmreward.lua` `eventTalkStep0` | `root/proto1` | `Ask/RewardSelectWidget` |
+| `widget/desktopwidget_connector.lua` `processUpdateItemInformation` | `root/proto86` | Both |
+
+`processUpdateItemInformation` passes each name to
+`updateItemInfoEventModeWidget` and opens neither form. The search does
+not cover a form name assembled at run time, and it does not establish
+which of these methods a server invokes.
+
 ## ContentRewardWidget caller routes
 
 Each method below calls `askEventModeWidgetYield` for
