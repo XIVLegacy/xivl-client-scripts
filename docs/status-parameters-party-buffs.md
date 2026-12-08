@@ -4,26 +4,49 @@ Decoded bytecode for `StatusWidget`, `DesktopWidget`, and
 `PartyBuffEffectWidget` reproduces the canonical 1.23b corpus exactly. The
 retained
 [`status_parameters_party_buffs.json`](../manifests/status_parameters_party_buffs.json)
-pins the three chunks and the mappings below.
+pins those three chunks, the getter, setter and label of each craft and
+gathering value, and the party-buff mapping.
 
 ## Craft and gathering parameters
 
-`StatusWidget.updatePcParameter` obtains six values from the player and passes
-each one directly to a display setter. Every setter converts the received value
-with `tostring` and writes it to `TextBlock_BaseParameter` under the named
-label.
+`StatusWidget.updateBattleParameter` (`root/proto6`, PCs 43-72) obtains six
+values from the player and passes each one directly to a display setter. Every
+setter converts the received value with `tostring` and writes it to
+`TextBlock_BaseParameter` under the named label.
 
-| Player getter | Status setter | UI label |
-|---|---|---|
-| `getCraftProcessing(1)` | `setCraftProcessing` | `Label_PhysicalProcessing` |
-| `getCraftProcessControl(1)` | `setCraftProcessControl` | `Label_AlteredControl` |
-| `getCraftMagicProcessing(1)` | `setCraftMagicProcessing` | `Label_MagicProcessing` |
-| `getHarvestPotency(1)` | `setHarvestPotency` | `Label_GatheringAbility` |
-| `getHarvestLimit(1)` | `setHarvestLimit` | `Label_GatheringResistance` |
-| `getHarvestRate(1)` | `setHarvestRate` | `Label_GatheringInspiration` |
+| Player getter | Status setter | UI label | Lua `generalParameter` slot | Title row |
+|---|---|---|---:|---:|
+| `getCraftProcessing(1)` | `setCraftProcessing` | `Label_PhysicalProcessing` | 30 | 400 |
+| `getCraftProcessControl(1)` | `setCraftProcessControl` | `Label_AlteredControl` | 32 | 420 |
+| `getCraftMagicProcessing(1)` | `setCraftMagicProcessing` | `Label_MagicProcessing` | 31 | 410 |
+| `getHarvestPotency(1)` | `setHarvestPotency` | `Label_GatheringAbility` | 33 | 500 |
+| `getHarvestLimit(1)` | `setHarvestLimit` | `Label_GatheringResistance` | 34 | 510 |
+| `getHarvestRate(1)` | `setHarvestRate` | `Label_GatheringInspiration` | 35 | 520 |
+
+Each getter (`chara/charabaseclass_ffxivbattle`, `root/proto20` to
+`root/proto25`) returns
+`charaWork.battleTemp.generalParameter[slot]`. It declares only the receiver,
+so it ignores the argument 1. Native element N is Lua slot N + 1, as in
+[general parameter 18 consumers](general-parameter-18-consumers.md). The chunk
+is `729s9/729s989r57y9rr_44m1o89qqy5.le.lpb`, whose resource and decoded
+payload identities are in
+[`retail_lua_coverage.json`](../manifests/retail_lua_coverage.json).
+
+`StatusWidget.initParameter` (`root/proto2`, PCs 301-372) writes each title
+with text category 214 and the listed row.
+
+The same update then selects the parameter grid from
+`desktopWidget:getPlayerMainSkillNumber()` (PCs 73-121).
+
+| Main skill number | `Grid_Magic` | `Grid_Production` | `Grid_Gathering` |
+|---|---|---|---|
+| 28 or less | shown | hidden | hidden |
+| 29 to 38 | hidden | shown | hidden |
+| 39 to 44 | hidden | hidden | shown |
 
 This identifies presentation vocabulary and value routing. The widget performs
-no numerical bonus calculation in these setters.
+no numerical bonus calculation in these setters. It does not establish how the
+server builds any of the six values.
 
 ## Party-buff identity and effect
 
