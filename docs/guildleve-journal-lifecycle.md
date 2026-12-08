@@ -497,6 +497,65 @@ The pairs are the method's returned values, not a join to CSV rows or proof of
 the labels used by the category control (root/proto20 PCs 0-193, offsets
 `0x3547`-`0x384B`).
 
+### Ordinary leve detail request
+
+A mode-1 list row of journal type 1 or 2 takes the
+`Ask/JournalDetailWidget` path of
+[JournalListWidget modes and row arguments](#journallistwidget-modes-and-row-arguments).
+The installed `widget/JournalDetailWidget.form` names its root
+`Window_JournalDetailWidget` at line 1, imports `common/WINBasis.tpl` at
+line 5 and selects `ControlTemplate_Window_WINBasis` at line 11. That
+template starts its opening storyboard from the `Shown` trigger at line 9
+and the storyboard declares `CompletedCommand="UILuaCommands.Shown"` at
+line 13. This is the same opening as the
+[quest detail](quest-detail-widget-contract.md#ordinary-journal-detail-request).
+
+`JournalDetailWidget.initAsk` (`root/proto0`, PCs 124-133, offsets
+`0x0520`-`0x0544`) calls `setCancelCondition()`, `setCloseCondition()`,
+`setConfirmCondition("Button_Close")` and
+`setUICommandCondition("UILuaCommands.Shown")`. For that command in mode 1
+with `work.questCompleted` false, `processUICommandDefault` (`root/proto3`,
+PCs 1-19, offsets `0x1125`-`0x116D`) calls
+`desktopWidget:executeCommandJournalDetailInfo(work.journalType,work.journalID,work.questIndex)`.
+An exactly false result opens failure widget 4311 and returns (PCs 20-27).
+With `work.questCompleted` not false it calls `setDetailData()` without a
+request (PCs 29-30).
+
+The map button goes live on the same command. In mode 1, `initAsk` registers
+`Button_OpenMap` as a confirm control, shows it and disables it for journal
+type 2, and for type 3 while `work.questCompleted` is false (`root/proto0`,
+PCs 253-265, offsets `0x0724`-`0x0754`, with the flag set at PCs 172 and
+184). A type-1 row sets no flag. For `UILuaCommands.Shown`,
+`processUICommandDefault` then calls `getVisibility("Button_OpenMap")` and,
+for an exactly true result, `setEnable("Button_OpenMap",true)` (`root/proto3`,
+PCs 31-39, offsets `0x119D`-`0x11BD`). The failure return above skips it. The
+button's `Operate` branch opens the map child of
+[Detail selectors and map navigation](#detail-selectors-and-map-navigation).
+
+The connector (`root/proto188`, prototype code offset `0x1870C`) selects the
+command from its first argument:
+
+| Journal type | Branch PCs | Command and arguments |
+|---:|---|---|
+| 1 | 5-19 | 24212, `command("activegl",A3,nil,nil,nil)` |
+| 2 | 21 and 23, then 26-38 | 24211, `command(A2,A4,nil,nil,nil)` |
+| 3 | 24-25, then 26-38 | 24211, `command(A2,A4,nil,nil,nil)` |
+
+`A2` is the journal ID and `A3` the quest index of the call above, which
+passes no `A4`. Type 2 jumps from PC 23 to the type-3 instructions, so it has
+no arguments of its own. A decompiled listing can render it as an empty
+branch. Any other type returns false. The delivery of the replies is
+described by the
+[journal presentation widgets](quest-event-client-contracts.md#quest-journal-and-reward-presentation-widgets).
+Neither command establishes what a server answers for a given ID.
+
+| Source | Installed bytes / SHA-256 | Decoded bytes / SHA-256 |
+| --- | --- | --- |
+| `client/sqwt/widget/JournalDetailWidget.form` | 14710 / `426eae8b1ee410d5b58f1932d0a3d70935d3416a8e281b6c1610e119a1915a4e` | 14702 / `ae4464bf399e43c9af8c8fe537060eb66bd9cc025aa54cb3075d373addb91e6c` |
+| `client/sqwt/common/WINBasis.tpl` | 6278 / `27d03aca012d1554a3cf8ecd1b5e8da22cc7c815c6f92a1d6d0557dad3bcc5aa` | 6270 / `d3227d9200d301ba715250e393d8e09c0ca2d39080754e1ed517692fa7d50700` |
+| `client/script/n1635q/9rz/0vpsw9y65q91yn1635q.le.lpb` | 13782 / `0eb5c1f6b56af27ae5ce02de116a69602a6a60a009fcc92d3dde3938cea3eb2f` | 13769 / `15e38590aa448b15055c6df3452464e96695f6310c6faa53aeeeadbeb65fda32` |
+| `client/script/n1635q/65rzqvun1635q_7vww57qvs.le.lpb` | 213487 / `0f8ca1585bb97c40d36cbf120dd3f6fa6351927c4530e3fad76a71582af95425` | 213474 / `685a0a6dda2d4ae6fe06a9c684e57efd7e819938e145cb1a4a65df56555bd621` |
+
 ### Detail selectors and map navigation
 
 `DesktopWidget.askJournalDetailWidget` (root/proto368, PCs 0-42, offsets
