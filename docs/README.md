@@ -74,6 +74,7 @@ unverified native or server behavior.
 - [ActionMenu ShortCutAction route](action-menu-shortcut-action-route.md)
 - [Desktop window shortcut commands](desktop-window-shortcut-commands.md)
 - [Desktop target shortcut commands](desktop-target-shortcut-commands.md)
+- [Desktop target and command sounds](desktop-target-command-sounds.md)
 - [Cast gauge lifecycle](cast-gauge-lifecycle.md)
 - [Cast gauge property and command flow](cast-gauge-property-command-flow.md)
 - [PlayerParameter TP consumer contract](player-parameter-tp-consumer.md)
