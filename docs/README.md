@@ -208,6 +208,7 @@ unverified native or server behavior.
 - [ShopSell opening and selection flow](shop-sell-selection-flow.md)
 - [ItemSelectWidget local selection](item-select-widget-contract.md)
 - [ItemListWidget list rows and item objects](item-list-widget-contract.md)
+- [Materia display in item windows](item-materia-display.md)
 - [Status and item list TabChanged reactions](tab-changed-widget-reactions.md)
 - [ItemListWidget open path and focus requests](item-list-open-focus.md)
 - [Bazaar reward item selection](bazaar-reward-selection-flow.md)
