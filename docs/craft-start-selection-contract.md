@@ -446,6 +446,58 @@ The source inputs above and the recipe widget identity in
 reproduce these selected instructions. The [installed form](https://github.com/XIVLegacy/xivl-client-data/blob/aaee96e/docs/craft-recipe-form.md)
 identifies the recipe operation button and frame.
 
+## Several recipe candidates
+
+`CraftStartWidget.setRecipeList` (canonical LF source 1653-2034, `root/proto25`)
+takes its list branch when `historymode` is not exactly true, `recipemode` is
+exactly false, `historyItem` equals numeric 0, and the single-candidate test
+fails. That test passes only when A1 is nonnil and A2 is exactly nil, so a
+numeric 0 in A2 is nonnil and selects the list branch. The branch writes
+`skiprecipelist=false` and `recipemode=true`, then calls the CraftEdit child's
+`makeRecipeList(0)`, `makeRecipeList(k,Ak)` for k from 1 to 8 in order, with
+nil for each omitted candidate and every supplied value including numeric 0,
+`makeRecipeList(-1)` and `openRecipeList()`. The
+[CraftEdit contract](craft-edit-widget-contract.md#complete-72-method-matrix)
+rows 29 and 64 own those methods. A nonzero `historyItem` that equals a supplied
+candidate takes the single-selection route with `setRecipeIndex(k,5)` instead,
+and a nonzero `historyItem` with no match reaches the same list calls. A call
+made while `recipemode` is already true either reopens the list with
+`openRecipeList(true)` when `skiprecipelist` is false and otherwise requests
+`setRecipeIndex(0,5)`.
+
+A selection in the open list raises the stock Selection command. The CraftEdit
+selection route first requires `recipeopen` not exactly true and
+`chosenOperation` 0, then checks the keyboard focus through `desktopWidget` and
+returns when that result is false. Only then does the mode-415 branch run. With
+a nonnil parent, CraftEdit requests the parent's
+`setRecipeIndex(index+1,listbox)`, writes its own `chosenOperation` as index+1
+(the constants at `root/proto42` PCs 55 and 62), requests
+the selected border and disables its input. With listbox 5 the mode-5 setter
+writes chosenRecipe=index+1, chosenOperation=4 and historymode=false, which ends
+the connector's wait. The connector returns `getRecipeIndex()`, so the ordinal
+of the chosen row is the `selectRcp` result, as the captured ordinal 1 is for a
+single candidate. Back on the open list runs `gotoParent`, which in mode 415
+with `chosenOperation` 0 requests `setRecipeIndex(0,listbox)`. The zero index
+makes `getRecipeIndex` clear `recipemode` and return 0. After a positive
+ordinal, `setRecipeOperation` with `skiprecipelist` false requests the
+CraftEdit child's `closeRecipeDetail` where the single-candidate path requests
+`returnFocus`.
+
+| Original locator | Observation |
+| --- | --- |
+| CraftStart `root/proto25` PCs 141-148 and 275-319, `0x39FB-0x3A17` and `0x3C13-0x3CC3` | Guards and the list branch |
+| CraftStart `root/proto25` PCs 149-261, `0x3A1B-0x3BDB` | Nonzero `historyItem` match and fallback to the list |
+| CraftStart `root/proto25` PCs 320-331, `0x3CC7-0x3CF3` | Reentry with `recipemode` true |
+| CraftEdit `root/proto42` PCs 44-73, `0x7028-0x709C` | Mode-415 selection |
+| CraftEdit `root/proto50` PCs 0-16, `0x81FF-0x823F` | Back on the list |
+| CraftStart `root/proto31` PCs 15-23, `0x44D8-0x44F8` | Close of the recipe detail after the list |
+
+The capture of one candidate carries no cell past the first, which is consistent
+with A2 nil. No retail capture records a `selectRcp` call with several
+candidates, so the number of cells and any zero cells in such a call, the row
+text of a candidate and the mapping of the replied ordinal back to a candidate
+are not established here.
+
 ## Judge result adjustment and cleanup
 
 `start` requests exactly four selector results. If S is not exactly true,
