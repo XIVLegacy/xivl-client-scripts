@@ -43,6 +43,24 @@ typed line.
 | 227 | `/wait` | `_wait` |
 | 326 | `/countdown` | `_sendCountDown` |
 
+### Clock values
+
+STATIC. The six values of the `/clock` request are, in call order, the
+`_getServerTime` value `t`, `59 - (floor(t / 60) % 60)`, and the two results of
+`getGuildleveTime` and of `getAnimaTime`. Let `h` be `floor(t / 3600)`.
+`getGuildleveTime` returns `(floor(h / 12) + 1) * 43200` and `11 - h % 12`.
+`getAnimaTime` returns `(floor(h / 4) + 1) * 14400` and `3 - h % 4`.
+`getBoostTime` returns the pair `getGuildleveTime` returns, and the clause drops
+it. The first result of each is a server clock second count and the second is
+the whole hours left before it. The three methods
+(`getGuildleveTime`, `getAnimaTime` and `getBoostTime` in the shipped
+`worldmaster_event` script) read the clock only through `_getServerTime`, and
+the formulas above are as read from that script. The clause reads no local time.
+The `worldMaster` row that receives the values reads the client local time from
+the formatter
+([Rich-text sheet and case handlers](https://github.com/XIVLegacy/xivl-decomp/blob/main/docs/resource/rich-text-sheet-and-case-handlers.md),
+RT-06).
+
 ## Actions, items and character requests
 
 The command ids come from the named `DesktopWidget` helper.
