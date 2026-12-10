@@ -104,10 +104,21 @@ string.
 
 `ItemBaseClass._onInit` calls `_loadWord("itemName", self:_getCatalogID())` on
 `worldMaster` when `self:_getOwner()` is not nil, and `_onFinalize` calls
-`_unloadWord` under the same test. `NormalItemBaseClass._onInit` and
-`ImportantItemBaseClass._onInit` call the superclass `_onInit`. The
+`_unloadWord` under the same test. `NormalItemBaseClass._onInit`,
+`ImportantItemBaseClass._onInit` and `MoneyItemBaseClass._onInit` call the
+superclass `_onInit`, and `MoneyItemBaseClass` has no other method. Its
+`_onInit` is one `_callSuperClassFunc("_onInit")` call
+(`lua/scripts/item/money/moneyitembaseclass.lua`, 12 lines, SHA-256
+`16112D45BC7B833A561AB780C8939E6BC758F7F1DCAE6A7582B121123712FD92` in
+`manifests/scripts.json`), so a `Money` item whose `_onInit` runs and that has an
+owner loads its item word like the other two families. Its parent is `ItemBaseClass`
+(`xivl-decomp:docs/script/native-class-registration-parents.md`). The
 `_loadWord` and `_unloadWord` entries of `lua/napi_index.json` list no other
-caller for item words. The native lookup over these words is
+caller for item words. The `_onInit` entries of that index in the four item
+scripts are the four method definitions and the four superclass calls, and no
+item script calls `_onInit` on another object. STATIC.
+
+The native lookup over these words is
 `xivl-decomp:docs/input/text-command-parser.md`, "Item word lookup".
 
 ## Targeting, movement and camera
