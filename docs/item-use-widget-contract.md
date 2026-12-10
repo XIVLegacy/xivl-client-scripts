@@ -180,6 +180,57 @@ branches against PE section bytes with LLVM 21.0.0.
 | `ItemUseWidget.form` | 10627 | `35f88233e405f4fd6faa199f2bbd95106c224375091812c5fe7bf4d03390b7fd` |
 | `ItemUseWidget.tpl` | 4215 | `a39516ada145873b894c306113f8bbf982e45ed3f36485f63b7cacde8ffa38e9` |
 
+## Pointer controls and recast
+
+The installed `widget/ItemUseWidget.form` (10627 bytes, SHA-256
+`35f88233e405f4fd6faa199f2bbd95106c224375091812c5fe7bf4d03390b7fd`) and
+`widget/ItemUseWidget.tpl` (4215 bytes, SHA-256
+`a39516ada145873b894c306113f8bbf982e45ed3f36485f63b7cacde8ffa38e9`) declare
+these pointer targets. Line numbers are those of the decoded markup.
+
+| Control | Markup | Script reach |
+|---|---|---|
+| `ListBox_ItemList` rows | Form line 111, template lines 18 to 33. Row Button `TemplateButton_List` has no Command. | A release raises Selection. A hover raises MouseEnteredItem and a keyboard anchor raises AnchoredItem, each with the row index and the list number. |
+| `Button_Close` | Form line 106. `Command=UILuaCommands.WidgetClose`, no CommandTarget, `Focusable=False`, `SqwtStyle=BTN_basis_winClose`, Help `@75001`. It sits in the `Label_ItemUseWindow` Grid, and the window template is `ControlTemplate_Window_WINBasisLight`, not the title template. | Init requests `setCancelCondition` and then `setCloseCondition`. The WidgetClose arm of `processUICommandEvent` tailcalls `previousSequence` (see [Cancel and reopening](#cancel-and-reopening)). |
+| `Button_SortStatus` | Form line 105. `Command=UILuaCommands.Operate`, `CommandTarget={Binding ElementName=Button_SortStatus}`, `IsTabStop=False`, `SqwtStyle=BTN_null`. | Init requests `setConfirmCondition` on it. The Operate arm calls `changeSortType`, `updateSortType`, `indexToFocus`, `focusToIndex` and `displaySortType`, and returns true. It sends nothing to the server. |
+
+The tray route to the window is `Button_ItemUse` of
+`widget/ConsoleIconTrayWidget.form` line 40, see
+[Ordinary item-use entry](#ordinary-item-use-entry).
+
+### Row focus comes from the hover and anchor commands
+
+The `MouseEnteredItem` and `AnchoredItem` arm of `processUICommandEvent` stores
+the second integer as `work.listbox` and the first as `work.focus`, reads
+`focusToIndex` into `work.index` when it is not negative, requests
+`displayFocusedItemHelp` and returns false. The Selection arm reads
+`work.focus` and `work.index` and ignores its two integers (see
+[Selected item and self target](#selected-item-and-self-target)). A Selection
+delivered for a row that no earlier hover or anchor command named therefore
+uses the saved row, which starts at 0 (`init` writes `work.focus` 0).
+
+The native side raises MouseEnteredItem only when MouseEnteredIndex changes,
+and the ListBox release writes only SelectedIndex
+([hover and anchor events](https://github.com/XIVLegacy/xivl-decomp/blob/main/docs/input/sqwt-pointer-route.md#hover-and-anchor-events-of-a-listbox)).
+The consumer joins that remain INFERRED are stated there.
+
+### Item recast in the scripts
+
+`ItemBaseClass.getItemRecastTime` returns `getItemData(61)` and
+`getItemRecastGroup` returns `getItemData(63)` (`item/itembaseclass_common.lua`,
+LPB `1q5x/1q5x89r57y9rr_7vxxvw.le.lpb`). A byte search of every decoded LPB
+under the installed `client/script` for the name `getItemRecastTime` finds the
+definition and one other module, `widget/desktopwidget_itemdetail.lua` (LPB
+`n1635q/65rzqvun1635q_1q5x65q91y.le.lpb`). Its `setItemToXml` and
+`setFoodOrPotionItemBonus` write the result to the list property
+`fpRecastTime`, the Recast Time line of the item help. The name
+`getItemRecastGroup` occurs only in its definition. `ItemCommand.canFire` and
+the base `canUse` read no recast (see
+[item-use-command-flow.md](item-use-command-flow.md#itemcommand-and-base-item-eligibility)).
+No decoded script searched presents an item recast timer or sweep after a use. A call
+that builds its method name at run time would escape the byte search, and the
+native layer was not traced.
+
 ## 27 behavior and result rows
 
 | # | Method | Source window | Local contract and result width |
