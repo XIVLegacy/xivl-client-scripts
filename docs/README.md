@@ -76,6 +76,7 @@ unverified native or server behavior.
 - [Desktop target shortcut commands](desktop-target-shortcut-commands.md)
 - [Desktop target cursor image values](desktop-target-cursor-image-values.md)
 - [Desktop target and command sounds](desktop-target-command-sounds.md)
+- [Main Menu player actions](main-menu-player-actions.md)
 - [Cast gauge lifecycle](cast-gauge-lifecycle.md)
 - [Cast gauge property and command flow](cast-gauge-property-command-flow.md)
 - [PlayerParameter TP consumer contract](player-parameter-tp-consumer.md)
