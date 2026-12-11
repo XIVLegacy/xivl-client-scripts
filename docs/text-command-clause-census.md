@@ -74,7 +74,7 @@ The command ids come from the named `DesktopWidget` helper.
 | 217 | `/battlemode` | `executePlayerActivation`, which readies command 21001 or 21002 |
 | 210 | `/partycmd` | `executePlayerPartyInviteByActor` or `ByName`, `Resign`, `KickByActor` or `ByName`, or `Breakup` |
 | 211, 212 | `/join` `/decline` | `executePlayerPartyConfirm(true)` or `(false)`, which uses command 24303 |
-| 214 | `/away` | `executePlayerSetAway`, which uses system command 24239 |
+| 214 | `/away` | `executePlayerSetAway` calls the player command path with system command 24239 and two explicit operands, `(1, desired)` |
 | 215, 315 | `/logout` `/shutdown` | `executePlayerLogout(2)` or `(1)`, which uses command 24219 |
 | 219 | `/marking` | `executePlayerTargetMarking`, which reaches `executePlayerPartyTarget` |
 | 240 | `/check` | `executePlayerCheck`, which opens a main menu widget for another player |
@@ -104,6 +104,27 @@ and clears the actor otherwise. Thus `<t>` with no live main target also
 refuses before slot lookup. A nonnil actor reaches the command's later slot
 and execution checks. This establishes neither native target delivery nor
 server acceptance, and does not cover other target selectors.
+
+### Away command handoff
+
+STATIC. Key 214 requires the first `getSwitchFlag` result to be exactly true
+and passes its second result to `executePlayerSetAway`. The switch helper
+accepts no value as `(true, nil)`, normalized sub-command 1 as `(true, true)`
+and 3 as `(true, false)`. Other normalized results return a false first result.
+`executePlayerSetAway` resolves the local player and system command 24239,
+rejects a nil `checkActor` result, then calls the player's `command` with that
+command and exactly two explicit value operands, `(1, desired)`. An explicit
+false selects desired 0 and a truthy value selects 1. Nil instead reads
+`_getNetStatUser(1)`, selecting 0 for a truthy result and 1 otherwise.
+
+`NetStatUserSwitchCommand.canFire` returns true. The ordinary player admission
+checks still precede `_executeCommand`, which forwards all nine fixed value
+positions. For this helper call, the seven unsupplied positions are nil. In
+the matching `_onCommandRequest` callback, the inherited `CommandBaseClass`
+`command` and `fire` each return false, so the callback invokes
+`_doServerOnCommand` with the supplied name, command control and complete
+variadic tail. Native acceptance, response correlation and the resulting status transition
+remain runtime boundaries.
 
 ## Item words
 
@@ -215,3 +236,21 @@ first instruction byte within that payload.
 | `executeTextCommandLocal` | `root/proto463` | 172394 | PC91 initializes false. PC315 selects 216. PC317-318 refuse a nil register 6 by jumping to return PC2145. PC319-344 search and execute the command. PC346-348 report a missing slot |
 | `getTextCommandTarget` | `root/proto465` | 185954 | PC0 initializes type 1. PC23-25 select 216 and read the first remaining string. PC44-49 retain type 1 for nil or classify the supplied string |
 | `getTextCommandTargetType` | `root/proto466` | 186940 | PC21-24 map `<t>` to type 4 |
+
+The Away handoff uses these additional prototypes. The connector identity is
+the one above. The other decoded paths name their canonical rows in
+[`scripts.json`](../manifests/scripts.json) and original-resource and decoded
+payload rows in [`retail_lua_coverage.json`](../manifests/retail_lua_coverage.json).
+The `SystemCommandBaseClass` chunk declares only `isEnabled`. Both calls
+resolve to the inherited methods below.
+
+| Decoded path and method | Prototype | Code offset | Selected instructions |
+| --- | --- | ---: | --- |
+| `widget/desktopwidget_connector.executeTextCommandLocal` | `root/proto463` | 172394 | PC919 selects 214. PC921-928 require the switch helper's true result and pass its second result to `executePlayerSetAway` |
+| `widget/desktopwidget_connector.executePlayerSetAway` | `root/proto281` | 127917 | PC4-13 resolve and check 24239. PC14-25 choose desired from the explicit value or user flag. PC26-30 supply the command and two value operands |
+| `widget/desktopwidget_connector.getSwitchFlag` | `root/proto471` | 189458 | PC0-3 default to true and nil. PC4-15 classify a supplied value through `getSubCommandID`. PC16-18 return the pair |
+| `command/system/netstatuserswitchcommand.canFire` | `root/proto0` | 250 | PC0-1 return true |
+| `command/commandbaseclass.fire` | `root/proto19` | 2497 | PC0-1 return false |
+| `command/commandbaseclass.command` | `root/proto20` | 2549 | PC0-1 return false |
+| `chara/player/playerbaseclass.command` | `root/proto44` | 16994 | PC18-31 require admission. PC32-47 choose the name and pass the command and nine value positions to `_executeCommand` |
+| `chara/player/playerbaseclass._onCommandRequest` | `root/proto43` | 16835 | PC0-11 try `command` then `fire`. When both are falsey, PC12-16 pass name, command and full tail to `_doServerOnCommand` |
