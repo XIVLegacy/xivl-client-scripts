@@ -13,7 +13,8 @@ It does not infer behavior from callers, sibling widgets, native
 implementations, wire code, or an initializer census. Root assignments are
 binding attempts represented by the bytecode; runtime class publication is not
 established here. The [opening callers](#opening-callers) are recorded apart
-from the own-method contract.
+from the own-method contract. The backing script calls are in
+[Desktop log configuration](#desktop-log-configuration).
 
 ## Evidence and pins
 
@@ -134,6 +135,69 @@ or hides `Grid_ChatMenu`, the chat menu, on `Button_ChatInput`.
 
 These are script requests. The search does not cover a native opener, and it
 does not say how a pointer or key input reaches either Button.
+
+## Desktop log configuration
+
+`DesktopWidget` supplies the log settings methods in the shipped
+`widget/desktopwidget_connector.lua`. The canonical decompile has 660,617
+bytes and SHA-256 `9C33F21C1F70A0056147E716D53300634EFABE5B744EF6E8690114DB21613A01`.
+The input is `n1635q/65rzqvun1635q_7vww57qvs.le.lpb`, 213,487 bytes and
+SHA-256 `0F8CA1585BB97C40D36CBF120DD3F6FA6351927C4530E3FAD76A71582AF95425`.
+The native registration map is in
+`xivl-client-structs:docs/user-config-store-contract.md`, "Group 5, Lua group 6".
+The method bindings below show which keys the scripts actually read and write.
+
+`getConfigLogIndex` (24136-24148) computes `4 * (window - 1) + (tab - 1)`.
+The settings editor and the config initialization walk use windows 1 and 2 with
+tabs 1 and 2, so these pairs use indices 0, 1, 4 and 5.
+
+| Script operation | Lua-facing key in group 6 | Stored value or readback |
+| --- | --- | --- |
+| `setConfigLogTitle`, `getConfigLogTitle` (24149-24212) | `1 + index` | A string. Writes of nil or empty use `@`. Reads of either empty or `@` yield label ID 2201 for window 1 tab 1, 2202 for window 1 tab 2 and window 2 tab 1, and 2221 otherwise. |
+| `setConfigLogData`, `getConfigLogData` (24213-24271) | `9 + index` | A string with one `/` before each category in list order. An empty or nil list writes `@`, which reads back as an empty string. |
+| `setConfigLogEnable`, `getConfigLogEnable` (24630-24675) | `17 + index` | The writer stores integer 1 for exact Lua true and 0 otherwise. The reader returns true for integer 1. |
+
+The work-key map in `getConfigCategory` (23438-23859), consumed by
+`getConfigWork` (24045-24065), maps 6, 7, 12, 16, 17, 18 and 19 to the
+same Lua key in group 1. Work keys 38, 39 and 40 map to group 3, keys 26,
+27 and 28. `getConfigFlag` (24119-24135) tests for integer 1.
+
+`checkConfigLogData` (24272-24313) tests the raw category string of the four
+window and tab pairs for empty. It initializes only those pairs, then requests
+one `_saveUserConfig` if it initialized any. The stored `@` therefore survives
+a second check. `initConfigLogData` (24314-24342) writes the following ordered
+defaults and enables the pair exactly when the tab number is 1. Ranges in the
+table are inclusive.
+
+| Window and tab | Category count | Default categories in order |
+| --- | ---: | --- |
+| 1, 1 | 71 | 1-12, 25, 27, 32, 33, 40-66, 68, 70, 72, 74-79, 110-128 |
+| 1, 2 or 2, 1 | 32 | 68, 74-84, 86-90, 92-96, 98-102, 104-108 |
+| 2, 2 | 0 | Empty |
+
+`getConfigLogFlagTable` (24480-24600) starts with false for entries 1-128,
+splits the stored data on `/`, and sets the entries for numeric tokens. It
+then copies 3 to 13, 66 to 67, and 5-12 to 14-21. With work flag 19 true it
+copies 80-97 to 110-127. With the flag false it clears 110-127. These writes
+overwrite any stored value at the destination. `getConfigLogFilterData`
+(24601-24629) joins the selected entries in ascending table order, each with
+a leading comma.
+
+`LogWidget.updateLogCategoryDisplayFromUserConfig` (1094-1217) reads the
+title, enabled state and filter string for each of its two tabs. The widget
+uses its `work.index` as the window number. Window 1 tab 1 starts with
+`28,29,30,31,34,35,36,37,38,39,40`. All other pairs start empty. A nonempty
+filter string is appended after another comma, so the resulting string can
+contain adjacent commas. The widget sends it to `LogControl_Main_1` or
+`LogControl_Main_2`. If the selected tab becomes disabled and at least one
+tab is enabled, it selects the first enabled tab.
+
+The stored key formulas, default lists, alias overwrites, repeat initialization
+and disabled-tab selection were checked by executing the original Lua 5.1
+instructions of `DesktopWidget` and `LogWidget` with a synthetic store,
+separator split and widget method receivers. The calls were made directly.
+This establishes the script requests and leaves native property conversion,
+session order, and persistence outside the execution check.
 
 ## Local interaction contract
 
