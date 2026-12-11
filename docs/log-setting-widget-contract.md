@@ -199,6 +199,71 @@ separator split and widget method receivers. The calls were made directly.
 This establishes the script requests and leaves native property conversion,
 session order, and persistence outside the execution check.
 
+### Text transparency refresh
+
+STATIC. `DesktopWidget.updateLogTextTransparency` reads work keys 17 and 18
+through `getLogWidgetTextTransparency`. It calls `setTextTransparency` on the
+actual results of `getStaticWidget(2)` and `getStaticWidget(3)`, respectively.
+The helper multiplies `getConfigWork(key)` by 10. The work-key mapping above
+therefore reads Lua user-config group 1, keys 17 and 18.
+
+The Desktop and LogWidget source identities are recorded above. Their decoded
+chunks are 213,474 bytes, SHA-256
+`685A0A6DDA2D4AE6FE06A9C684E57EFD7E819938E145CB1A4A65DF56555BD621`,
+and 19,077 bytes, SHA-256
+`F40FDAE854B956352B045242DEFCFBEDF964944BD2219DC621F9F802600B9A91`.
+The inherited helpers are in `widget/widgetbaseclass_common.lua`, whose
+canonical 69,077-byte source has SHA-256
+`2057F6A4A94071BF8C9F2FA697BC0571B47DA14A6BC4919A6D5491005417800F`
+in [the source manifest](../manifests/scripts.json). Its installed input is
+`n1635q/n1635q89r57y9rr_7vxxvw.le.lpb`, 32,996 bytes, SHA-256
+`C549F746370366F9827570EE22201516E07A05D91829CA643A2E2EC0C73BCF3C`.
+The decoded chunk is 32,983 bytes, SHA-256
+`7C45426B1A9F168557D84E420C5767C6FDEA4ABF90B976B276546AF4E6A5DE5F`.
+
+PCs and byte offsets below are zero-based. Offsets select instruction words
+in the decoded chunk. `main/fN` names root child prototype N.
+
+| Method | Prototype, code offset, words | Selected operands and calls |
+| --- | --- | --- |
+| Desktop `updateLogTextTransparency` | `main/f132`, 82264, 21 | PCs 2/6/9, bytes 82272/82288/82300, read the text helper with key 17, select static widget 2 and call its `setTextTransparency` with that helper result. PCs 12/16/19, bytes 82312/82328/82340, repeat with key 18 and static widget 3. |
+| Desktop `getLogWidgetTextTransparency` | `main/f134`, 82609, 6 | PC 2, byte 82617, reads `getConfigWork(A1)`. PC 3, byte 82621, multiplies the result by 10 before returning it. |
+| Desktop `getConfigCategory` | `main/f484`, 192059, 414 | Key 17 reaches PCs 33-35 and key 18 reaches PCs 39-41. The paths return group 1 and the corresponding key through PCs 410-412. |
+| Desktop `getConfigWork` | `main/f488`, 195643, 13 | PC 2, byte 195651, takes two results from `getConfigCategory`. PC 10, byte 195683, forwards them to `_getUserConfig` with the actual Desktop receiver and open result width. |
+| LogWidget `setTextTransparency` | `main/f21`, 10379, 13 | PC 1, byte 10383, tests whether the argument is positive. PC 3, byte 10391, divides a positive argument by 100. PCs 6/10, bytes 10403/10419, subtract the resulting fraction from 1. PCs 7/11, bytes 10407/10423, call `setVisualOpacity` for `LogControl_Main_1` and `LogControl_Main_2` with those values. |
+| Common `setVisualOpacity` | `main/f108`, 23610, 6 | PC 4, byte 23626, calls `setControlProperty` with the original control name, literal `VisualOpacity` and incoming value. |
+| Common `setControlProperty` | `main/f68`, 18878, 7 | PC 5, byte 18898, calls `_setProperty` with the actual widget receiver, nil first operand, control name, property name and original vararg value. |
+
+The canonical source windows including their method assignment are Desktop
+7796-7826 and 7843-7853 for the first two rows, and LogWidget 934-952 for
+`setTextTransparency`. The latter starts its fraction at 0 and divides a positive
+percentage as supplied. For work values in the registered range 0-10, window 1
+requests `1 - work17 / 10` on both of its log controls, and window 2 requests
+`1 - work18 / 10` on both of its controls. Each write addresses the named log
+control directly in the selected widget.
+
+The [slider callback](#lifecycle-and-command-routes) writes its work value
+before requesting this refresh for `Slider_TextOptical_2`. The base
+`Slider_TextOptical` branch writes work 17 without that extra request.
+
+To reproduce, authenticate the installed LPBs against these identities, use
+`tools/retail_script.py` and the pinned JAR above, and compare the canonical
+sources with `manifests/scripts.json`. The fixed Lua 5.1 reader
+`tools/build_quest_contracts.py:ChunkReader` locates the root child prototypes.
+Its `instruction`, `states_for` and `call_record` helpers expose the selected
+arithmetic, receiver and call-width operands. Keep decoded chunks and source
+bodies private.
+
+A bounded replay of the selected original instructions with synthetic native
+receivers checked paired work values `(0, 0)`, `(3, 7)` and `(10, 1)`. It
+observed ordered reads of group/key `(1, 17)` then `(1, 18)` and four exact
+property requests. Direct percentage inputs -1, 0, 25, 100 and 150 checked the
+nonpositive branch and the absence of an upper clamp in this Lua method.
+All eight cases passed. Actual static-widget availability, native property
+conversion, effective opacity precedence, attachment, glyph and edge
+composition, fades, persistence and rendered pixels still need separate
+evidence.
+
 ## Local interaction contract
 
 All 25 methods return no explicit values. Local composition requires the
