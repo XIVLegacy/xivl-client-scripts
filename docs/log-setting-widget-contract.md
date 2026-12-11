@@ -264,6 +264,67 @@ conversion, effective opacity precedence, attachment, glyph and edge
 composition, fades, persistence and rendered pixels still need separate
 evidence.
 
+### Font selector propagation
+
+STATIC. The standard form's `ComboBox_Font_Win1` and
+`ComboBox_Font_Win2` each declare three ordered inline Content selectors
+`@1392`, `@1393` and `@1394`. Their selected template and declarations are
+recorded in
+[xivl-decomp:log-setting-opener-press-links, Font size and opacity controls](https://github.com/XIVLegacy/xivl-decomp/blob/main/docs/input/log-setting-opener-press-links.md#font-size-and-opacity-controls).
+The own `init`, `main/f0`, registers `UILuaCommands.Selection` for these
+controls at PCs 96/100, bytes 1498/1514. The `update`, `main/f1`, reads
+`getConfigWork(39)` at PC 5, byte 3086, and forwards its open results to
+`setSelectedIndex` for Win1 at PC 6, byte 3090. PCs 12/13, bytes 3114/3118,
+repeat this for work 40 and Win2.
+
+| Sender | Selection callback | Work index | Lua user-config group/key | Static LogWidget |
+| --- | --- | ---: | --- | ---: |
+| `ComboBox_Font_Win1` | `main/f4`, PC 20, byte 4166 | 39 | 3/27 | 2 |
+| `ComboBox_Font_Win2` | `main/f4`, PC 29, byte 4202 | 40 | 3/28 | 3 |
+
+Each callback passes the incoming selected-index argument to
+`DesktopWidget.setConfigWork`. Desktop `main/f485` reads the current store
+at PC 10, byte 194434. An equal value returns false before its write and
+refresh. A changed value calls `_setUserConfig` at PC 19, byte 194470,
+then `updateConfigWork` at PC 22, byte 194482. That method, `main/f486`,
+calls `updateLogFontSize(39)` at PC 54, byte 194840, or
+`updateLogFontSize(40)` at PC 61, byte 194868.
+
+`updateLogFontSize`, Desktop `main/f139`, has 29 words at code offset 83638.
+PCs 0/2 admit a nil argument or 39 for its first arm, which reads
+`getLogFontSize(39)`, selects static widget 2 and calls its `setLogFontSize`
+at PCs 6/10/13, bytes 83662/83678/83690. PCs 14/16 admit nil or 40 for its
+second arm, with work 40, static widget 3 and calls at PCs 20/24/27,
+bytes 83718/83734/83746. A selected work index therefore refreshes one
+static receiver. A nil argument admits both arms.
+
+`getLogFontSize`, Desktop `main/f140`, has 17 words at code offset 83892.
+PC 0 starts at 12. A stored value of 1 selects 14 at PC 6, and 2 selects
+18 at PC 11. Thus indices 0/1/2 request sizes 12/14/18. Nil and other
+values keep 12. The registered defaults for Lua group 3 keys 27/28 are
+both 1, as recorded in
+[xivl-decomp:desktop-user-config-reads, Log font size](https://github.com/XIVLegacy/xivl-decomp/blob/main/docs/script/desktop-user-config-reads.md#log-font-size).
+A persisted value or current overlay needs its own readback.
+
+LogWidget `setLogFontSize`, `main/f25`, has 9 words at code offset 10980.
+PCs 3/7, bytes 10992/11008, call `setFontSize` for
+`LogControl_Main_1` and `LogControl_Main_2` with the same size. Common
+`setFontSize`, `main/f165`, calls `setControlProperty` with literal
+`FontSize` at PC 4, byte 30521. The common property adapter above forwards
+that name and value to `_setProperty` on the actual LogWidget receiver.
+
+The LPB and decoded-source identities above apply. Reproduce with the same
+pinned decoder and `ChunkReader`, selecting `main/f0`, `f1` and `f4` of
+LogSettingWidget, Desktop `f139`, `f140`, `f484` to `f486`, and LogWidget
+`f25`. A bounded replay of these original instructions with synthetic
+native receivers checked each sender at indices 0, 1 and 2 from independent
+stored defaults of 1. Each changed selection wrote only its selected key and
+requested two `FontSize` writes on its selected static widget. The equal
+selection requested neither a store write nor a font refresh. All six cases
+passed. This does not establish physical popup selection, caption reflection,
+current static-widget availability, native font conversion, text reflow,
+persistence or rendered pixels.
+
 ### Slider work and refresh
 
 STATIC. `processUICommandSliderChange`, `main/f6`, reads the sender's
