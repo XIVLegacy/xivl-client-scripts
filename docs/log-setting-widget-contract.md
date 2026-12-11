@@ -242,9 +242,9 @@ requests `1 - work17 / 10` on both of its log controls, and window 2 requests
 `1 - work18 / 10` on both of its controls. Each write addresses the named log
 control directly in the selected widget.
 
-The [slider callback](#lifecycle-and-command-routes) writes its work value
-before requesting this refresh for `Slider_TextOptical_2`. The base
-`Slider_TextOptical` branch writes work 17 without that extra request.
+The [slider callback](#slider-work-and-refresh) calls `setConfigWork` before
+requesting this refresh for either `Slider_TextOptical` or
+`Slider_TextOptical_2`.
 
 To reproduce, authenticate the installed LPBs against these identities, use
 `tools/retail_script.py` and the pinned JAR above, and compare the canonical
@@ -263,6 +263,40 @@ All eight cases passed. Actual static-widget availability, native property
 conversion, effective opacity precedence, attachment, glyph and edge
 composition, fades, persistence and rendered pixels still need separate
 evidence.
+
+### Slider work and refresh
+
+STATIC. `processUICommandSliderChange`, `main/f6`, reads the sender's
+control-work slot 1 at PC 3, byte 5375, and passes that work index and A5 to
+`DesktopWidget.setConfigWork` at PC 8, byte 5395. The following sender-name
+conditions each admit either member of a pair:
+
+| Sender | Work index | Refresh request |
+| --- | ---: | --- |
+| `Slider_LogOptical` | 6 | `updateLogTransparency` |
+| `Slider_LogOptical_2` | 7 | `updateLogTransparency` |
+| `Slider_TextOptical` | 17 | `updateLogTextTransparency` |
+| `Slider_TextOptical_2` | 18 | `updateLogTextTransparency` |
+
+The backdrop comparisons at PCs 10/13, bytes 5403/5415, join the call at
+PC 17, byte 5431. The text comparisons at PCs 20/23, bytes 5443/5455,
+join the call at PC 27, byte 5471. Each first-name match skips the second
+comparison and reaches the same refresh as its `_2` counterpart.
+`setConfigWork`, Desktop `main/f485`, returns false for an equal stored
+value. The callback discards that result, so a directly delivered matching
+callback still requests its refresh. Desktop `updateConfigWork`, `main/f486`,
+has no work-6, 7, 17 or 18 arm.
+
+Each refresh visits static widget 2 and then 3. The
+[backdrop path](https://github.com/XIVLegacy/xivl-decomp/blob/main/docs/resource/sqwt-name-lookup-cache.md#second-log-window)
+uses independent work keys 6 and 7, and the text path above uses 17 and 18.
+Changing one stored key does not copy its value to the other window. A
+bounded original-instruction replay checked all four named callbacks with a
+changed value and an equal value, using synthetic control-work slots and
+native receivers. Each changed case wrote only its selected group-1 key.
+Both changed and equal cases refreshed both widgets from their respective
+keys. All eight cases passed. This checks direct callback requests, not
+physical input or native application.
 
 ## Local interaction contract
 
@@ -298,9 +332,10 @@ not storage or application semantics.
   request and reuses those values for later local/native requests. Undisplay
   writes 60 for truthy A5 and 0 otherwise.
   Weapon-skill writes flag 19 and rebuilds selected content.
-- `processUICommandSliderChange` (498-535) resolves a slider work key, writes
-  A5 to native work, and refreshes transparency only for the two `_2` sliders.
-  The base log/text sliders have no extra refresh.
+- `processUICommandSliderChange` (498-535) resolves a slider work key and calls
+  `setConfigWork` with A5. Both backdrop slider names request backdrop refresh,
+  and both text slider names request text refresh, as recorded in
+  [Slider work and refresh](#slider-work-and-refresh).
 - `processUICommandDefault` (538-575) handles `OperateTab` by deselecting the
   current tab, loading A4/A5, and selecting the new tab. It handles
   `LostFocusTitle` by saving the title.
@@ -470,8 +505,8 @@ has separate fresh work reads after earlier callbacks, as noted in its row.
 | `processUICommandToggleButton` | 81 | 4812 | `0x0100419C` | CALL | 6,2,1 | `setLogDisplayContentForUserConfig` | [arg0] (1) | 0 | - | - |
 | `processUICommandSliderChange` | 3 | 5375 | `0x0200819C` | CALL | 6,4,2 | `getControlUserWorkInt` | [arg0, 1, arg2] (3) | 1 | - | - |
 | `processUICommandSliderChange` | 8 | 5395 | `0x020041DC` | CALL | 7,4,1 | `setConfigWork` | [global:desktopWidget, result(pc=3,r=0), arg5] (3) | 0 | - | - |
-| `processUICommandSliderChange` | 17 | 5431 | `0x0100421C` | CALL | 8,2,1 | `updateLogTransparency` | [global:desktopWidget] (1) | 0 | - | - |
-| `processUICommandSliderChange` | 27 | 5471 | `0x0100421C` | CALL | 8,2,1 | `updateLogTextTransparency` | [global:desktopWidget] (1) | 0 | - | - |
+| `processUICommandSliderChange` | 17 | 5431 | `0x0100421C` | CALL | 8,2,1 | `updateLogTransparency` | [global:desktopWidget] (1) | 0 | sender is `Slider_LogOptical` or `Slider_LogOptical_2` | - |
+| `processUICommandSliderChange` | 27 | 5471 | `0x0100421C` | CALL | 8,2,1 | `updateLogTextTransparency` | [global:desktopWidget] (1) | 0 | sender is `Slider_TextOptical` or `Slider_TextOptical_2` | - |
 | `processUICommandDefault` | 9 | 5793 | `0x028041DC` | CALL | 7,5,1 | `setSelectedButton` | [arg0, captured(arg0.work.logDisplayWindow), captured(arg0.work.logDisplayTab), false] (4) | 0 | - | - |
 | `processUICommandDefault` | 13 | 5809 | `0x020041DC` | CALL | 7,4,1 | `updateLogDisplayContent` | [arg0, arg4, arg5] (3) | 0 | - | - |
 | `processUICommandDefault` | 18 | 5829 | `0x028041DC` | CALL | 7,5,1 | `setSelectedButton` | [arg0, arg4, arg5, true] (4) | 0 | - | - |
