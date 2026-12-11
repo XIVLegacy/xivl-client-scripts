@@ -31,6 +31,29 @@ The recovered-source identity is
 `manifests/scripts.json:7652-7657`, SHA256
 `15589DC895FF29F148B0A5BA4B74B564537F422B170A67142B3826C7C762022C`.
 
+## Standalone SkillListWidget references
+
+The installed `SkillListWidget` registers its class and defines its own row
+update in `lua/scripts/widget/skilllistwidget.lua`. The matching carrier is
+`n1635q/rz1yyy1rqn1635q.le.lpb`. [LPB manifest](../manifests/retail_lua_coverage.json#L27332). The class literal and the update method name
+are root constants. `root/proto0` at `0x1F2` names its window and row update,
+and `root/proto2` at `0x47B` names the update again.
+
+Compare string constants in every prototype of the 2,671 manifest-listed
+English LPBs after checking each carrier size and both hashes. Scan for
+`SkillListWidget`, `SkillListWidget.form`, `Window_SkillListWidget`,
+`updateSkillList`, `TabItem_SkillList` and `Button_SkillList` as exact
+strings without regard to case. Use `decode_lpb` in
+`tools/retail_script.py` and `ChunkReader` in `tools/build_quest_contracts.py`.
+The only other matching chunk is
+`lua/scripts/widget/grandcompanystatuswidget.lua`, `root/proto2` at `0x667`.
+Its `TabItem_SkillList` names a tab the Grand Company initializer disables.
+
+The sweep finds no literal request for the standalone class or form outside
+its own chunk. Computed names, native callers and server-supplied paths
+through command 24228 are outside this check. The Grand Company tab does
+not establish a standalone opener.
+
 ## RetainerNamingWidget ask result
 
 The resource
