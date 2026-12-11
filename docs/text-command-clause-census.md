@@ -67,7 +67,7 @@ The command ids come from the named `DesktopWidget` helper.
 
 | Key | Word | Request |
 | --- | --- | --- |
-| 216 | `/action` | `searchCommandSlot`, `getCustomCommand`, `command`, then `updateCastGauge` on static widget 7 when `command` returns true, or `printErrorMessage(32711)` |
+| 216 | `/action` | Requires a resolved target actor, then `searchCommandSlot`, `getCustomCommand`, `command`, and `updateCastGauge` on static widget 7 when `command` returns true. A missing slot requests `printErrorMessage(32711)` |
 | 231 | `/equipaction` | `executePlayerEquipAction` |
 | 232 | `/equip` | `getEquipID`, then `getItemIndex` and `executeCharacterEquipItem`, or `executeCharacterRemoveItem`. Both helpers ready command 12009 |
 | 230 | `/item` | `getItemIndex`, then `executeCharacterUseItem`, which readies command 21007 |
@@ -85,6 +85,25 @@ The command ids come from the named `DesktopWidget` helper.
 | 328 | `/job` | `executePlayerJobChange`, which executes command 12017 |
 | 330 | `/equiplinkshell` | `executePlayerSetCurrentLinkshell`, which uses command 24236 |
 | 243-286, 309, 314, 317-320, 329, 333, 334 | emote words | `emoteCommand`, which reaches `executePlayerEmote` |
+
+### Action target operand
+
+STATIC. The ordinary `executeTextCommand` route requires an explicit target
+operand for `/action`. The sheet row has token budget 3, numeric count 1 and
+resolver kind 2 ([text command rows](https://github.com/XIVLegacy/xivl-client-data/blob/708dc9ff5a611647af24da2e970adb67965d597e/docs/text-command-rows.md#numeric-columns)).
+After the action name, `getTextCommandTarget` reads the first remaining string.
+Without that string it retains target type 1. The caller initializes the
+resolved actor to nil and has no actor lookup for type 1. The selected clause
+tests incoming register 6 against nil before searching the command slot and
+returns false when it is nil. The caller then passes the typed line to
+`errorText`.
+
+`<t>` selects target type 4. The caller obtains the actor through
+`getMainTargetCharacter`, requires its `_isAlive` result to be exactly true,
+and clears the actor otherwise. Thus `<t>` with no live main target also
+refuses before slot lookup. A nonnil actor reaches the command's later slot
+and execution checks. This establishes neither native target delivery nor
+server acceptance, and does not cover other target selectors.
 
 ## Item words
 
@@ -185,3 +204,14 @@ come from the canonical source of the named helper, and the caller paths from
 the canonical source of the three methods named under Caller. The item classes
 are `item/itembaseclass`, `item/normal/normalitembaseclass` and
 `item/important/importantitembaseclass` in `lua/registry.json`.
+
+The action target walk uses the original instruction words of the same
+decoded connector payload. PCs below are zero based. Code offsets name the
+first instruction byte within that payload.
+
+| Method | Prototype | Code offset | Selected instructions |
+| --- | --- | ---: | --- |
+| `executeTextCommand` | `root/proto461` | 170287 | PC59 initializes the actor to nil. PC73-77 select type 4 and call `getMainTargetCharacter`. PC185-197 check the actor. PC203-213 pass it to `executeTextCommandLocal`. PC215-219 call `errorText` on false |
+| `executeTextCommandLocal` | `root/proto463` | 172394 | PC91 initializes false. PC315 selects 216. PC317-318 refuse a nil register 6 by jumping to return PC2145. PC319-344 search and execute the command. PC346-348 report a missing slot |
+| `getTextCommandTarget` | `root/proto465` | 185954 | PC0 initializes type 1. PC23-25 select 216 and read the first remaining string. PC44-49 retain type 1 for nil or classify the supplied string |
+| `getTextCommandTargetType` | `root/proto466` | 186940 | PC21-24 map `<t>` to type 4 |
