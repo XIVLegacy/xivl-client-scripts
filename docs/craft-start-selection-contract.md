@@ -510,18 +510,50 @@ made while `recipemode` is already true either reopens the list with
 `openRecipeList(true)` when `skiprecipelist` is false and otherwise requests
 `setRecipeIndex(0,5)`.
 
-A selection in the open list raises the stock Selection command. The CraftEdit
-selection route first requires `recipeopen` not exactly true and
-`chosenOperation` 0, then checks the keyboard focus through `desktopWidget` and
-returns when that result is false. Only then does the mode-415 branch run. With
-a nonnil parent, CraftEdit requests the parent's
-`setRecipeIndex(index+1,listbox)`, writes its own `chosenOperation` as index+1
-(the constants at `root/proto42` PCs 55 and 62), requests
-the selected border and disables its input. With listbox 5 the mode-5 setter
-writes chosenRecipe=index+1, chosenOperation=4 and historymode=false, which ends
-the connector's wait. The connector returns `getRecipeIndex()`, so the ordinal
-of the chosen row is the `selectRcp` result, as the captured ordinal 1 is for a
-single candidate. Back on the open list runs `gotoParent`, which in mode 415
+The candidate list uses the standard `widget/SubItemListWidget.form`, with
+`ListBox_TabItem_5` at line 124 bound to `XmlData_TabItem_5`, XPath
+`/TabItem_5`, `DataTemplate_ItemList` and `ControlTemplate_ListBox`.
+`widget/ItemListWidget.tpl` lines 7-43 place `TemplateButton_List` inside the
+row without a local Command. Its icon and text leaves disable local hit
+testing. The [carrier and dictionary identities](https://github.com/XIVLegacy/xivl-decomp/blob/1bbd403a07b8350f7c346d483f1cd5563f2d615c/docs/resource/sqwt-number-input-box.md#standard-subitemlistwidget-trigger-owners)
+pin these installed inputs. The shared list template turns Selection into
+`UILuaCommands.Selection` with `SelectedIndex` and `IntData.Value0` in that
+order. The [common list initialization and inherited dispatcher](craft-edit-widget-contract.md#first-bag-selection-from-craftstart)
+supply the list id and reread SelectedIndex, refusing a negative result.
+
+The [native primary-release rule](https://github.com/XIVLegacy/xivl-decomp/blob/1bbd403a07b8350f7c346d483f1cd5563f2d615c/docs/input/sqwt-pointer-route.md#selection-on-release)
+resolves an unhandled release's source through `0x00960DE0`, which can find a
+generated row containing a descendant source. A nonnegative result reaches
+`0x0096EC00(index,0,1)` at `0x0096ED34`, requesting SelectedIndex and raising
+Selection before the inner Button receives the tunneling release. This local
+ListBox path requires no matching press and does not depend on the row Button
+raising Click. Applying it to a candidate requires the current released source
+to belong to that generated list-5 row and the outer pointer route to admit it.
+
+`makeRecipeList(k,Ak)` requests source row `k-1`. List 5 filters on
+`visibility`, so its filtered SelectedIndex is distinct from the source
+ordinal. The CraftEdit selection route first requires `recipeopen` not exactly
+true and `chosenOperation` 0, then checks keyboard focus through
+`desktopWidget` and returns only for exact false. It stores the supplied
+filtered focus and list id, then requests `updateWindowDisplay(true)`. The
+refresh calls `focusToIndex` and stores its result in `work.index` only when
+nonnegative. With a nonnil parent, the mode-415 branch requests the parent's
+`setRecipeIndex(work.index+1,listbox)`, writes its own `chosenOperation` as
+`work.index+1` (the constants at `root/proto42` PCs 55 and 62), requests the
+selected border and disables its input. The returned value is therefore the
+stored source ordinal, not unconditionally filtered SelectedIndex plus one.
+With listbox 5 the mode-5 setter stores that supplied ordinal in chosenRecipe,
+writes chosenOperation=4 and historymode=false, which ends the connector's
+wait. The connector returns `getRecipeIndex()`.
+
+Fresh `openRecipeList()` resets chosenOperation to 0, requests modal state and
+widget focus, sets mode 415/edit mode 5/list 5 and initializes focus/index to 0.
+It selects tab index 4. An empty list requests grid 8/help 3082 and enables the
+Back focus properties. A populated list requests grid 9 and a display refresh.
+The nonnil reentry requests refresh and widget focus. These are requests, not
+proof of an achieved active row or keyboard recipient.
+
+Back on the open list runs `gotoParent`, which in mode 415
 with `chosenOperation` 0 requests `setRecipeIndex(0,listbox)`. The zero index
 makes `getRecipeIndex` clear `recipemode` and return 0. After a positive
 ordinal, `setRecipeOperation` with `skiprecipelist` false requests the
@@ -533,7 +565,10 @@ CraftEdit child's `closeRecipeDetail` where the single-candidate path requests
 | CraftStart `root/proto25` PCs 141-148 and 275-319, `0x39FB-0x3A17` and `0x3C13-0x3CC3` | Guards and the list branch |
 | CraftStart `root/proto25` PCs 149-261, `0x3A1B-0x3BDB` | Nonzero `historyItem` match and fallback to the list |
 | CraftStart `root/proto25` PCs 320-331, `0x3CC7-0x3CF3` | Reentry with `recipemode` true |
-| CraftEdit `root/proto42` PCs 44-73, `0x7028-0x709C` | Mode-415 selection |
+| CraftEdit `root/proto28` PCs 17-23, `0x4DA5-0x4DBD` | Candidate source row `k-1` |
+| CraftEdit `root/proto63` PCs 0-109, `0x93E3-0x9597` | Fresh list entry, focus/index initialization and empty/populated split |
+| CraftEdit `root/proto7` PCs 81-108, `0x1F87-0x1FF3` | Filtered focus to source index, guarded store and focus requests |
+| CraftEdit `root/proto42` PCs 18-23 and 44-73, `0x6FC0-0x6FD4` and `0x7028-0x709C` | Filtered selection input, refresh and mode-415 source ordinal |
 | CraftEdit `root/proto50` PCs 0-16, `0x81FF-0x823F` | Back on the list |
 | CraftStart `root/proto31` PCs 15-23, `0x44D8-0x44F8` | Close of the recipe detail after the list |
 
@@ -541,7 +576,9 @@ The capture of one candidate carries no cell past the first, which is consistent
 with A2 nil. No retail capture records a `selectRcp` call with several
 candidates, so the number of cells and any zero cells in such a call, the row
 text of a candidate and the mapping of the replied ordinal back to a candidate
-are not established here.
+are not established here. The current generated container membership of a
+physical hit, its painted hit area and achieved keyboard focus also remain
+unverified.
 
 ## Judge result adjustment and cleanup
 
