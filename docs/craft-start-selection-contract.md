@@ -89,9 +89,31 @@ When `updateCraftButton` receives a result
 other than exact false from `desktopWidget:isExistCraftCommand()`, it
 requests the craft icon, sets control user-work integer 1 to 22001, requests
 help, and requests visibility true. Exact false enters the separate
-gather-command lookup and can hide the same Button. For main skill 29,
-`getCraftIconID` requests icon ID 875. The requests depend on the
-current method bindings and subsequent property application.
+gather-command lookup and can hide the same Button. `getCraftIconID` reads
+the first result of the local player's `getStateMainSkill()` and returns the
+following icon IDs. These are visual selections, separate from the control's
+user-work command and its execution guards.
+
+| Main skill | Icon ID |
+| ---: | ---: |
+| 29 | 875 |
+| 30 | 868 |
+| 31 | 869 |
+| 32 | 872 |
+| 33 | 874 |
+| 34 | 871 |
+| 35 | 873 |
+| 36 | 870 |
+| 39 | 865 |
+| 40 | 866 |
+| 41 | 867 |
+
+The helper initializes its result to 0 and retains that fallback when no exact
+numeric skill comparison matches. `setIconLocal` forwards the result to
+`SqwtDesignData.StringValue0`. The selected template binding above owns the
+transfer to `IconControl_Icon.IconDatas`. The requests depend on current method
+bindings and subsequent property application. The three gathering icon rows do
+not establish the craft operation or its availability.
 
 When the installed `processUICommandOperate` reaches
 `Button_CraftGathering`, it reads control user-work integer 1 for that
@@ -118,6 +140,16 @@ This specifies the local request up to the player-command helper. Actual
 input delivery, the wire request from a given press, and server acceptance
 require separate evidence.
 
+`CharaBaseClass.getMainSkillCategory` forwards `getStateMainSkill` results to
+`getSkillCategory`. For ordinary numeric skill IDs from 29 through 38, that
+helper returns category 29. All eight icon rows for skills 29 through 36
+therefore meet this category comparison when those selected helpers dispatch.
+Skills 37 and 38 also map to category 29 but have icon fallback 0. Skills 39
+through 41 map to category 39. The category range alone supplies no additional
+craft discipline, ready command or activation route. `getStateMainSkill` reads
+`charaWork.parameterSave.state_mainSkill[1]` and `[2]`. The icon helper's
+one-result call keeps only the first.
+
 | Original locator | Observation |
 | --- | --- |
 | Connector `root/proto0` PCs 139-144, `0x5FA3-0x5FB7` | Static-widget actor array declaration |
@@ -130,10 +162,23 @@ require separate evidence.
 | WidgetBase common `root/proto132` PC 5, `0x67DC`, `root/proto122` PC 6, `0x6348`, and `root/proto183` PC 10, `0x7FB7` | Control integer write, prefix, and indexed property write |
 | Tray `root/proto1` PCs 60-75, `0x0DE0-0x0E1C` | Current user-work integer read and two command requests |
 | Tray `root/proto9` PCs 0-37, `0x1DBE-0x1E52` | Craft/gather switch and presentation requests |
-| Tray `root/proto10` PCs 1-9, `0x1F99-0x1FB9` | Current main skill 29 selects icon 875 |
+| Tray `root/proto10` PCs 0-62, `0x1F95-0x208D` | Skill-to-icon table, zero fallback and one-result return |
+| Tray `root/proto21` PCs 0-4, `0x3CF1-0x3D01` | Icon value forwarded to `SqwtDesignData.StringValue0` |
+| Chara battle `root/proto3` PCs 0-25, `0x0A72-0x0AD6` | Numeric skill category boundaries |
+| Chara battle `root/proto4` PCs 0-4, `0x0B33-0x0B43` | Main-skill results forwarded to the category helper |
+| Chara cliprog `root/proto3` PCs 0-8, `0x052E-0x054E` | Saved main-skill pair read |
 | Connector `root/proto64/65` PC 2, `0xDFE2/0xE030` | Read-only and execution tailcalls |
 | Connector `root/proto66` PCs 0-33, `0xE076-0xE0FA` | Main skill category, execution gate, ready slot and argument order |
 | Connector `root/proto68` PCs 0-11, `0xE359-0xE385` | Ready-index lookup and exact-true third result |
+
+The two Chara helper LPBs were decoded and their original Lua 5.1 words
+checked with the same `ChunkReader` and `instruction` helpers. Their installed
+carriers and decoded payloads match `manifests/retail_lua_coverage.json`.
+
+| Source and installed resource | LPB bytes / SHA-256 | Decoded bytes / SHA-256 |
+| --- | --- | --- |
+| `chara/charabaseclass_battle.lua`, `729s9/729s989r57y9rr_89qqy5.le.lpb` | 14538 / `ef6a85336b605cb404428efbc711cdf54c5b39a34f7cb9f18dab480568b650c3` | 14525 / `6d3f4bc0eb35827d3ced5e6a4c10cbd44ec0db9c729eed7075efe36e83982e9c` |
+| `chara/charabaseclass_cliprog.lua`, `729s9/729s989r57y9rr_7y1usv3.le.lpb` | 4508 / `06ac1ccf8aa9fdd612f4465f298b937138b9957ce67f3260bdea702da1bcb35f` | 4495 / `ce7f2b32b9c218a45cf16828983f2e1b59d81562e17ce60c0b849d2021b89f58` |
 
 Authenticate the [tray LPB](../manifests/retail_lua_coverage.json#L25832-L25846)
 and the connector listed under [sources](#sources-and-established-inputs).
