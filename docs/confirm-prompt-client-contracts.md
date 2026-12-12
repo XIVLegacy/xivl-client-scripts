@@ -77,6 +77,66 @@ Raise row insertion precedes the separate `isMyPlayerDead` check
 CommonAskWidget during refresh. The answer submission checks
 `isLiving` through the command eligibility below.
 
+### Warp row in MainMenu
+
+STATIC BYTECODE. `MainMenuWidget.updateSystemCommand`, `root/proto12`,
+reads only the first result of `getConfirmWarpCommandVariation` at PC114,
+decoded offset `0x2825`. PCs 116-117 skip the append arm when that result
+is nil. This arm follows the `isMyPlayerDead` test at PCs 38-40, whose
+truthy branch returns at PC57 before the Warp read. The append arm tests
+the getter's nil result. The answer route checks variation range and
+command eligibility.
+
+For a nonnil variation, PC119 sets `work.isInviteCommandShow` true. PC125
+at `0x2851` calls `addSystemCommand` with `CALL A=9,B=6,C=1` and these four
+arguments after the receiver:
+
+| Argument | Value | Load PC |
+|---|---|---:|
+| Command | 24304 | 121 |
+| Text selector | 1103 | 122 |
+| Icon | 264 | 123 |
+| Info | The first getter result | 124 |
+| Subtarget | Omitted | - |
+
+The shared builder, `root/proto17`, returns false before appending when
+`systemCommandCount` is at least 15 (PCs 0-5). Otherwise it increments the
+count and uses count minus one as the row index (PCs 6-13). Its
+`SystemName` request at PC24 uses selector 1103 with the nonnil info value,
+the variation, as its parameter (PCs 14-24). The command-24304 comparison
+at PC100 selects Help 74613 at PC102, passed to the Help setter at PC174.
+The remaining requests are:
+
+| Row field or request | Value | PC / decoded offset |
+|---|---|---|
+| `SystemIcon` | 264 | 180 / `0x42C4` |
+| `SystemEnable` | Literal text `True` | 186 / `0x42DC` |
+| `SystemCommandID` | 24304 | 192 / `0x42F4` |
+| `SystemCommandInfo` | The variation | 200 / `0x4314` |
+| `SystemSubTarget` | Default 100 for the omitted argument | 210 / `0x433C` |
+| Row visibility | Boolean true | 215 / `0x4350` |
+
+Within `updateSystemCommand`, the Warp request follows the optional drop-item
+and trade branches and precedes the group-confirmation request at PC157.
+Raise's request at PC18 precedes the dead-player return. The earlier rows
+in the shared refresh determine Warp's actual index.
+
+The Warp `executeCommand` arm stores the command operand in
+`work.castingSystemCommand` at PC52. It re-reads all four getter results at
+PC54, then packs question 1130 with the fresh sender and place at PC64 and
+opens the [MainMenu CommonAsk request](ask-widget-answer-focus.md#commonask-opening-from-the-main-menu)
+at PC69 (`root/proto16`, `0x38E1..0x3925`). `processAskResult`,
+`root/proto6`, passes
+nil in the first optional command position at PC10, before its Desktop call
+at PC12. The [answer submission](#answers-and-command-submission) therefore
+uses the variation re-read by the Desktop helper.
+
+When the Warp getter returns nil, `root/proto12` PCs 127-142 close an existing
+CommonAsk child only when `work.castingSystemCommand` equals 24304. The
+close call is PC140 at `0x288D`, followed by clearing the stored command at
+PC142. These are script requests. Current input delivery, completed creation,
+property providers and server effects remain separate conditions.
+
 ### Raise notification and tray input
 
 The Raise work notification refreshes the menu and tray. In
@@ -189,8 +249,9 @@ invokes the parent's `processAskResult` and closes the widget
 (`widget/commonaskwidget.lua:59-94,117-133`). Therefore the first and second
 answer buttons yield 1 and 2, the third yields 3, and cancel yields 0.
 
-The main menu submits every result except 3, then clears
-`work.castingSystemCommand`. The tray submits its result for ask type 3
+The main menu submits a result only when it differs from 3 and
+`work.castingSystemCommand` is positive. It then clears the stored command.
+The tray submits its result for ask type 3
 (warp) or 5 (raise) without that filter. These are distinct caller contracts
 (`widget/mainmenuwidget.lua:916-936`, payload `root/proto6`,
 `0x1D36-0x1D72`; `widget/consoleicontraywidget.lua:2082-2137`,
@@ -332,10 +393,10 @@ Instruction offsets on this page are offsets into the decoded payload.
   LPB `n1635q/7vxxvw9rzn1635q.le.lpb`, SHA-256
   `cad77ceafd51dfc6b59da750b7beb01d2d25f3641ba2e52ded2d198964c56b9c`. Decoded payload SHA-256
   `1a023c9f9d0b995d1640fd6e7c211b823d6eae0dd1970a615adc18e79d1c041b`.
-- `lua/scripts/widget/mainmenuwidget.lua` (2605 lines): source SHA-256
+- `lua/scripts/widget/mainmenuwidget.lua` (58,470 bytes, 2605 lines): source SHA-256
   `7dfd161c2852a56fd598f47469cc2d7597ba9f0e4b228555a09274674b2b4e41`.
-  LPB `n1635q/x91wx5wpn1635q.le.lpb`, SHA-256
-  `c0e1782a3ca183fcaa520a16320946f62d3fc861c74978cde19ea20fcd064b0a`. Decoded payload SHA-256
+  LPB `n1635q/x91wx5wpn1635q.le.lpb` (19,491 bytes), SHA-256
+  `c0e1782a3ca183fcaa520a16320946f62d3fc861c74978cde19ea20fcd064b0a`. Decoded payload (19,478 bytes) SHA-256
   `185d856d406d46ba7416444ddc2212b68036f7d56d0ee62148be2567630c90b2`.
 - `lua/scripts/widget/consoleicontraywidget.lua` (2154 lines): source SHA-256
   `c7731790f37eca0ade415e8b42610ed6db84da416d734c27b44341296a081767`.
