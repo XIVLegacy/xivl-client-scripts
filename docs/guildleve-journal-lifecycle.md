@@ -719,6 +719,86 @@ state bits are false, and the required class ID is 1280067. The corpus does
 not expose the server response that creates this state, so acceptance ordering
 stops at that response boundary.
 
+### Local commission confirmation and continue
+
+**STATIC, original Lua operands.** The source identities are those of the
+[detail selector](#detail-selectors-and-map-navigation) and
+[Requested Items input contract](local-guildleve-supplies-contract.md#requested-items-and-recipe-presentation).
+Let J be the judge and A1-A9 its arguments after self. `confirmLeve` returns
+zero values when A3 is nil. Every non-nil A3 reaches selector 7, including
+false and zero. A1, A2 and A5 are not forwarded. The selector-7 calls are:
+
+| Call | Arguments after receiver | Original locator |
+| --- | --- | --- |
+| J's desktop detail request | `7,A3,A4,A6,A7,A8,A9` | Judge `root/proto26` PC12, `0x2111`, `CALL B=9,C=2` |
+| Desktop `openWidgetYield` | `4,"Ask/JournalDetailWidget",nil,nil,false,2,2,A3,false,false` | Connector `root/proto368` PC161, `0x244E3`, `CALL B=12,C=2` |
+| Opened W's `setDetailData` | `A4,nil,A6,A7,A8,A9,nil,nil` | Same prototype PC173, `0x24513`, `CALL B=10,C=1` |
+| Desktop `selectWidgetYield` | `W,true` | PC177, `0x24523`, `CALL B=4,C=2` |
+| W's `getAskResult` | No arguments | PC181, `0x24533`, `CALL B=2,C=2` |
+| Desktop `closeWidgetDirect` | `W` | PC187, `0x2454B`, `CALL B=3,C=1` |
+
+The opener keeps one result. Only nil skips directly from PC162 to the
+return at PC188. Every non-nil result reaches the setter and selection
+requests, subject to the dynamic method lookups completing normally.
+Setter results are discarded. Only an exactly true selection result reaches
+the getter. Only the getter's first result equal to numeric 1 writes true to
+R4 at PC184. R4 is initially nil and has no earlier writer, so every other
+normal return is one nil, including an unopened widget. The close request
+follows both selection outcomes for a non-nil W and precedes the return.
+The judge retains only the helper's first result and returns that one value.
+Errors and nonreturn do not acquire this normal cleanup or return guarantee.
+
+With the selected `selectWidgetYield` implementation (`root/proto539`,
+`0x32BE7`), the literal true operand reads W's child count once. It requests
+`show()` on fetched children whose `getVisibleFlag()` is exactly true, then
+`W:show()`. These show calls
+supply only their receivers (PCs19-23, `0x32C33-0x32C43`). PC27 at
+`0x32C53` calls `selectWidgetTimerYield(W,nil)` and PC28 returns its first
+result. The [shared wait](fishing-input-flow-contract.md#wait-result-width-and-cleanup)
+owns the exact-false liveness stop and completion polling. Show and elapsed
+time alone do not establish completion.
+
+The opener values above remain separate from the native initializer mapping
+identified as unjoined in the detail-selector contract. Conditional on
+`JournalDetailWidget.initAsk` receiving mode 2, PCs271-282
+(`0x76C-0x798`) register `Button_Ready`, request it visible and request
+logical focus there. On a delivered Operate for `Button_Ready`,
+`root/proto1` PCs9-11 (`0xC4E-0xC56`) request `setBaseAskResult(1)`.
+A footer `Button_Close` Operate calls `finish()` at PCs16-17
+(`0xC6A-0xC6E`). The Cancel override also calls `finish()`
+(`root/proto2`, `0x10E1-0x10E5`). `finish` directly requests close only in
+mode 1. Other modes request base result -1 (`root/proto4` PCs10-12,
+`0x1346-0x134E`). These setters request completion without directly closing.
+If the [Ask base getter and storage](ask-widget-result-state.md#selected-state-and-calls)
+apply, Ready's 1 can satisfy the wrapper's acceptance test and -1 cannot.
+
+The root title command is distinct from the footer. The detail and Ask-base
+chunks bind no `processUICommandClose` override. The
+[common default](craft-progress-flow-contract.md#original-locators) requests
+`desktopWidget:closeWidgetDirect(self)` (`root/proto17`, PCs0-3,
+`0x3052-0x305E`) without a base-result store. A delivered title close therefore
+does not establish footer result -1. Actual registration, focus, physical
+input, storage readback, callback delivery and completed destruction retain
+their separate conditions.
+
+`CraftJudge.askContinueLocalleve` calls desktop `askForEventMode` with
+`J,J,J,1,false,true,26,{27,28},A3,A4,A5,A6,A7` after the desktop receiver.
+A1 and A2 are unused. `root/proto27` PCs8-22 (`0x219E-0x21D6`) establish
+that fixed tuple and the two-element choice table. `CALL B=15,C=2` and the
+return at PC23 retain exactly one first result, with no local acceptance
+conversion. The [prompt text](#return-node-retry-and-local-synthesis-prompts)
+and [retained invocations](local-guildleve-supplies-contract.md#retained-packets-events-and-text)
+remain separate from native delivery, a chosen answer and server continuation.
+
+Reproduce with `tools/retail_script.py:decode_lpb` and
+`tools/build_quest_contracts.py:ChunkReader/instruction/states_for`. Verify the
+root method bindings, complete payload consumption, selector-7 register
+moves, fixed call widths, comparison targets and R4 writers. Private mock
+method replays checked nil, false, zero, exact true, first-result narrowing
+and the button branches against the original instructions. They establish
+conditional call and result behavior without running native code or proving
+an active widget, selected commission, wire reply or supply mutation.
+
 ## Activation and director presentation
 
 At a matching aetheryte, the strongest client-side order is:
