@@ -313,6 +313,27 @@ signature prepended.
 | `widget/CraftStartWidget.form` | 13817, `86a2aef3e2d357f89c48f24fe6ff7e8bede1904ca477ca941e8f1170f0c5b643` | 13809, `def2bc31813719ab05ef7c2922b05d8c18ac1cc15d8fd85c30c468c56adc021a` |
 | `widget/CraftStartWidget.tpl` | 642, `3bfb761a14f685e8c6ff5f1707e5417ddf3e30d12944185ca0387ff24197dda9` | 634, `98984b5b2104b8061ab30cbd345789fb4401a355ac094c28aeb4a1510550f234` |
 
+### Requested Items button declaration
+
+The same authenticated HD form declares childless `Button_QuestCraft` at
+decoded line 29 under the root's unnamed Grid. Its local Command is
+`UILuaCommands.Quest`, Content is `@3012`, Template selects
+`ControlTemplate_ButtonHelp` through StaticResource, and SqwtStyle is `BTN_basis`. The declaration
+omits CommandTarget, CommandParameter and ClickMode. Its other attributes are
+FontSize `@3616`, FontStretch `Auto`, Margin `0,2,0,2` and
+SqwtDesignData.StringValue3 `False`.
+
+The [mode-dependent content and help](guildleve-journal-lifecycle.md#return-node-retry-and-local-synthesis-prompts)
+remain script-owned. The [Quest command arm](#choice-completion-and-cancellation)
+sets operation 3 after its current guards. The declaration identifies this
+selected control and its command. Current focus, registered conditions,
+input admission, physical delivery and the later server request remain
+separate conditions.
+
+Reproduce by decoding the form and template against the carrier and payload
+hashes above. Select the unique Button by Name in the decoded XML and verify
+the attributes, empty child list and Grid ancestry.
+
 ## Off Hand availability
 
 After registering the button conditions, `CraftStartWidget.init` calls
