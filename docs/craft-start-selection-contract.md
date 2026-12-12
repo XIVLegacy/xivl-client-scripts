@@ -512,6 +512,82 @@ The source inputs above and the recipe widget identity in
 reproduce these selected instructions. The [installed form](https://github.com/XIVLegacy/xivl-client-data/blob/aaee96e/docs/craft-recipe-form.md)
 identifies the recipe operation button and frame.
 
+## Recipe decline and retained material continuation
+
+For a current mode-0 CraftRecipe child whose operation is -1 and whose
+parent is nonnil, the `Button_Back` default callback writes child operation
+0 and calls the parent's `setRecipeOperation(0)`. The parent writes its own
+operation, requests the recipe child become nonmodal, restores the prior
+focus or recipe-list detail presentation, and requests that child close.
+After a successful selection wait, the detail connector reads
+`getRecipeDecision()`. A current recipe mode with operation 0 returns false.
+The result is conditional on delivery of the local callback. Physical
+input and the server outcome remain open.
+
+`CraftJudge.start` has a distinct A3 == -1 branch. It calls
+`desktopWidget:selectCraftItemSelectWidget()` with no arguments. The
+connector obtains `getWidget(4,"CraftStartWidget")`. For a nonnil result,
+the absent first argument selects `W:continue()`, skipping both
+`setInitialData` and `setInitialItems`, then waits on W with show=true.
+With history mode other than exactly true, `continue` writes
+chosenOperation=-1, recipemode=false and editWidgetMode=0, then requests
+input enabled. It does not itself rewrite craftMode, facility, chosenRecipe
+or any material-slot field. The exactly-true history branch instead asks
+the current CraftEdit child to reopen the retained history selection.
+These claims require the current widget and dynamically selected methods to
+remain the ones described by the recovered sources.
+
+Material display retention is distinct from the next Judge reply.
+Every `start` invocation constructs a fresh table from its current nonnil
+varargs, including numeric zeros. A slot with package 0 and a nonzero ready
+value produces connector slot result 0. The Judge maps that result to the
+same-position value in this invocation's fresh argument table. Therefore,
+passing eight zeros on a -1 continuation leaves the ready-slot values in
+place but maps a subsequent supplied-slot result to zero. This branch does
+not recover the previous call's supplied arguments from the retained UI.
+An owned positive slot instead follows `_getExtendedTemporaryItem(1,index)`.
+The retained retail corpus leaves the server arguments after Back open.
+
+The retained recipe ordinal is also distinct from a new recipe choice.
+In the ordinary single-candidate case, `continue` leaves chosenRecipe=1.
+The admitted Main Hand callback writes operation=1, lastbutton=1,
+recipemode=false, historymode=false and editWidgetMode=1, then disables
+input. It does not write chosenRecipe. `getCraftOperation` captures the
+operation, resets only that operation to -1, then reads chosenRecipe.
+Consequently, absent another write or replacement, the next Judge result
+starts with operation 1 and recipe ordinal 1. The slot getters and Judge
+material conversion do not reset this second result.
+
+The next `selectRcp` is a separate local choice. Its connector calls
+`setRecipeList` before waiting or reading the index. That method first
+writes chosenOperation=-1 and chosenRecipe=0. For current historymode=false,
+recipemode=false and historyItem=0, one nonnil candidate with a nil second
+candidate selects `setRecipeIndex(1,5)`, setting chosenRecipe=1,
+chosenOperation=4 and historymode=false. The successful wait returns that
+new ordinal through `getRecipeIndex`. Thus a prior retained ordinal 1 is
+not a source-level refusal, and it is not a substitute for the next choice.
+Other candidate/history branches retain their separate conditions.
+
+| Original Lua 5.1 locator | Observation |
+| --- | --- |
+| CraftRecipe root/proto3, code 0x0BF8, PCs 0-9 and 71-82, 0x0D14-0x0D40 | Current callback guards and mode-0 Back operation 0 |
+| CraftStart root/proto31, code 0x449C, PCs 0-29 | Parent operation write, modal/focus/detail requests and child close |
+| CraftStart root/proto32, code 0x461D, PCs 0-15 | Exact recipe-mode and operation-1 predicate, false for operation 0 |
+| Desktop connector root/proto210, code 0x1A4B0, PCs 54-65, 0x1A588-0x1A5B4 | Successful wait before reading and returning the decision |
+| CraftJudge root/proto17, code 0x110F, PCs 4-21 and 34-43, 0x1197-0x11BB | Per-call argument table and no-argument -1 continuation call |
+| Desktop connector root/proto208, code 0x1A1D3, PCs 4-34, 0x1A1E3-0x1A25B | Current kind-4 lookup, nil-argument continue and show-true wait |
+| CraftStart root/proto35, code 0x4975, PCs 0-24 | Retained history branch and ordinary material-input continuation |
+| CraftStart root/proto24, code 0x3740, PCs 0-13; Judge root/proto17, PCs 89-112, 0x1273-0x12CF | Slot-to-current-argument result conversion |
+| CraftStart root/proto18, code 0x2697, PCs 114-143, 0x285F-0x28D3 | Main/Off Hand writes, with no chosenRecipe reset |
+| CraftStart root/proto23, code 0x36BA, PCs 0-7; Judge root/proto17, PCs 146-151, 0x1357-0x136B | Operation reset, retained recipe read and ordered Judge reply |
+| Desktop connector root/proto209, code 0x1A3C0, PCs 7-16; CraftStart root/proto25, code 0x37C7, PCs 3-6 | New recipe-list call resets operation and recipe before waiting |
+| CraftStart root/proto25, PCs 141-148 and 262-274; root/proto26, code 0x3EC2, PCs 0-8 | Ordinary one-candidate predicate and new ordinal-1 write |
+
+Authenticate the same CraftJudge, CraftStart, CraftRecipe and Desktop
+connector LPB and canonical-source identities already listed under
+Sources and established inputs. All PCs and offsets above are zero-based
+in the decoded payload.
+
 ## Several recipe candidates
 
 `CraftStartWidget.setRecipeList` (canonical LF source 1653-2034, `root/proto25`)
