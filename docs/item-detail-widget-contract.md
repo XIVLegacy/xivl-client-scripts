@@ -194,6 +194,37 @@ exact-true scan did not. If that later test is truthy and
 requests grid mode 10, hides both equip icons, and requests `show`. Other
 owners request grid mode 4. The method returns one literal true.
 
+## Profile child and keyboard focus
+
+The standard `PcProfileWidget` initializes its `ItemDetailWidget` child with
+`initChildWidget` arguments `ItemDetailWidget`, false, true and 610. It
+positions the child and registers its own root Cancel and Close. The gear
+buttons also register Cancel. The ordinary shown detail path displays its
+child, clears the child's modal state, then requests keyboard focus for the
+Profile itself. This path supplies a focus request with the child still
+shown and leaves native focus admission to the Window.
+
+| Profile method | Lua prototype and one-based PCs | Observed operation |
+| --- | --- | --- |
+| `init` | `root/proto27` 53-64 / `0x3BDE-0x3C0A` | Requests child creation with the four operands, positions it and registers the Profile's root Cancel and Close. |
+| `setButtonEvents` | `root/proto24` 9-16 / `0x387D-0x3899` | Requests ButtonFocused and Cancel conditions for the supplied gear button. |
+| `displaySlotItemHelp` | `root/proto32` 43-58 / `0x4E8B-0x4EC7` | Stores the selected slot, shows the child, requests its `setModal(false)`, calls `changeFocusedWidget` with the Profile and true, then hides the child's actor-name grid. |
+
+`PcProfileWidget` installs no Cancel or Close override. Under the base
+bindings, the registered Profile Cancel forwards to the inherited Close,
+which requests `closeWidgetDirect` on the Profile.
+[Base close and slot ownership](desktop-widget-root-slots.md#abort-sweep-and-deletion).
+The separate [native Escape route](https://github.com/XIVLegacy/xivl-decomp/blob/bb324f87b89c1e75c0aee12b1f424411a5dc3ede/docs/input/escape-key-routing.md#focus-in-a-widget-window)
+selects the current focused Window chain.
+
+The Profile LPB is `n1635q/u7usv41y5n1635q.le.lpb`, 20,753 bytes, SHA-256
+`eb706b7357a0cda1966a5e1bd4838868c1ef788782f7e31a82d17ae981cc4c6c`.
+Its decoded chunk is 20,740 bytes with SHA-256
+`f137e531aa325255df6a7c3130fc21af700cee52a460f14d9e4667d269e37000`.
+The pinned reader and chunk inspection above reproduce the Profile calls.
+The calls do not establish that the requested focus succeeds on a particular
+retail frame or which gear control retains it.
+
 ## Evaluation order and captures
 
 Each call prefix evaluates its function lookup, receiver, and fixed arguments
