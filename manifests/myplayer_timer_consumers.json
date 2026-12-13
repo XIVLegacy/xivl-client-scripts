@@ -6,7 +6,7 @@
     "manifest": "manifests/scripts.json",
     "manifestSha256": "86798306f71336ee494f12d395db3b8ea571a21224fbd99e2ef87ecd18c61300",
     "registry": "lua/registry.json",
-    "registrySha256": "957060c79fcce34f90b1840251c889ef8ee354f8380000518b1feb96f65dd78f",
+    "registrySha256": "63db4c075cd8fc92d11a800c0bc83198fc1939ae624cc1abe6b322a8c6db588c",
     "napiIndex": "lua/napi_index.json",
     "napiIndexSha256": "8167f5f9fbc9cc8938334bc5502cbec7ab89311843c95dee34aa811b0afcd4b9",
     "scriptCount": 2671

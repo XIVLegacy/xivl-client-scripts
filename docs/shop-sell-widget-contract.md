@@ -145,7 +145,7 @@ of native application, persistence or matching later reads.
 | 29 | `processUICommandOperate(self, a1, command, a3, a4)` | 1884-1929; `proto28@15788+36` | Handles only `Button_SortStatus` (`pc1/15792`), calls `changeSortType`, `updateSortType`, remaps index/focus with `indexToFocus`/`focusToIndex`, then calls `displaySortType`; no result, width 0. |
 | 30 | `processUICommandCancel(self, a1, command, a3, a4)` | 1932-1958; `proto29@16169+21` | Returns false width 1 when editWidgetOpen is nonzero (`pc2/16177`), waitNext is true (`pc8/16201`), or `isAskFinish` returns true (`pc14/16225`); otherwise calls `previousSequence` and falls through width 0. |
 | 31 | `processUICommandClose(self, a1, command, a3, a4)` | 1961-1968; `proto30@16387+3` | Calls `previousSequence` at `pc1/16391`; no result, width 0. |
-| 32 | `processUICommandSelection(self, a1, command, focus, list)` | 1971-2108; `proto31@16461+120` | Only when current `editWidgetOpen~=0` does it look up the child (`pc2/16469`, `pc7/16489`): a nonnil child returns one false; a nil child with fresh time minus `lastcommandtime>2` (`pc15/16521`) calls `closeShopEdit(true)`, while a false strict comparison returns one false at pc22. Exact-true waitNext or isAskFinish returns one false. Exact-false keyboard check returns zero values; nil proceeds. Remaining paths handle empty/stale focus, exact-true waitupdate, package-1 exact-false isEnabled, and package 100 selection. Normal selection writes focus/listbox/chosenPackage/chosenItem (`index+1`) and calls operateSell. Locators include `pc28/16573`, `pc34/16597`, `pc41/16625`; `TAILCALL pc54/16677` and `pc65/16721` forward the selected display/focus results dynamically. Normal fallthrough width 0. |
+| 32 | `processUICommandSelection(self, a1, command, focus, list)` | 1971-2108; `proto31@16461+120` | Only when current `editWidgetOpen~=0` does it look up the child (`pc2/16469`, `pc7/16489`): a nonnil child returns one false; a nil child with fresh time minus `lastcommandtime>2` (`pc15/16521`) calls `closeShopEdit(true)`, while a false strict comparison returns one false at pc22. Exact-true waitNext or isAskFinish returns one false. Exact-false keyboard check returns zero values; nil proceeds. Remaining paths handle empty/stale focus, exact-true waitupdate, package-1 exact-false isEnabled, and package 100 selection. See [Selection eligibility by package](#selection-eligibility-by-package). Normal selection writes focus/listbox/chosenPackage/chosenItem (`index+1`) and calls operateSell. Locators include `pc28/16573`, `pc34/16597`, `pc41/16625`; `TAILCALL pc54/16677` and `pc65/16721` forward the selected display/focus results dynamically. Normal fallthrough width 0. |
 | 33 | `processUICommandDefault(self, a1, command, event, focus, list)` | 2111-2198; `proto32@17570+84` | Only when `editWidgetOpen~=0` does it look up the child (`pc2/17578`, `pc7/17598`): nonnil returns one false; nil plus fresh time-minus-lastcommandtime>2 (`pc15/17630`) calls closeShopEdit(true), a false strict comparison returns one false at pc22. Exact-true waitNext/isAskFinish also returns one false. Exact-false keyboard check (`pc39/17726`) reaches zero-value RETURN `pc41/17734`; nil proceeds. MouseEnteredItem/AnchoredItem requires nonnil list and nonnegative focus, assigns listbox/focus and calls setCommonTimer(0.2). TabChanged reads selected tab and calls changeList; Previous/Next calls catalogSkip(-1/1). Normal fallthrough width 0. |
 | 34 | `processTimer(self)` | 2201-2225; `proto33@18478+18` | Calls `focusToIndex`; only the index assignment is guarded by result `>= 0` at `pc6/18502`. It always sets page 0 at `pc11/18522`, calls `updateWindowDisplay(true)` at `pc14/18534`, and calls `selectedBorder` at `pc16/18542`, including an index result of -1; no result, width 0. |
 | 35 | `catalogSkip(self, delta)` | 2228-2331; `proto34@18717+96` | Subtracts one from the first `getListBoxFocusNum` result and returns at `pc7/18745` when that value is -1; this is an empty-count guard, not a missing-index test. Remaining list 1/page and sorted `getItemSortKey` paths (`pc13/18769`, `pc20/18797`) bound movement, write focus, and refresh when changed; no result, width 0. |
@@ -210,6 +210,16 @@ inferred. `processUICommandDefault` passes literal `0.2` to
 duration unit. `processTimer` conditionally writes the mapped index but always
 writes page 0 and requests redraw and selected-border update, including a
 negative mapped index.
+
+## Selection eligibility by package
+
+`processUICommandSelection` (`proto31`, canonical lines 1971-2108) reads the
+row property `isEnabled` only when `work.chosenPackage` is 1, and returns on an
+exact `false`. When the package is 100 it calls `operateSell` without reading a
+row property or comparing an item id. Any other package returns before
+`operateSell`. The script therefore applies no sale eligibility test of its own
+to a package 100 row. This does not establish which package 100 rows the form
+displays or lets a player select, gil included, or what the server accepts.
 
 ## Focus after removal from the current package
 

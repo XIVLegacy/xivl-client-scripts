@@ -79,6 +79,31 @@ L4_1 = "//dev"
             (["RealClass"], ["realMethod"], ["/Base/Class"]),
         )
 
+    def test_extract_signals_reads_register_keyed_methods(self) -> None:
+        content = """L0_1 = Big
+function L1_1(A0_2)
+  local L1_2
+  L1_2 = "notAMethod"
+end
+L0_1.first = L1_1
+L0_1 = Big
+L1_1 = "second"
+function L2_1(A0_2)
+end
+L0_1[L1_1] = L2_1
+L0_1 = Big
+L1_1 = "third"
+function L2_1(A0_2)
+end
+L0_1[L1_1] = L2_1
+L0_1.fourth = L1_1
+"""
+
+        self.assertEqual(
+            extract_signals(content, "big")[1],
+            ["first", "second", "third", "fourth"],
+        )
+
     def test_external_scripts_tree_rejects_linked_entries(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             scripts = Path(temp) / "scripts"
