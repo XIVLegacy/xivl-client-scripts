@@ -372,6 +372,58 @@ under `n1635q/r2vu561qn1635q.le.lpb`. The linked shop and Hamlet
 pages pin the standard SQWT carriers. Reproduce the selected PCs
 using the original-instruction reader below.
 
+## Company supply limit and failure messages
+
+`Noc001` owns the officer messages for this delivery. In this section `A1`,
+`A2` and later names again denote arguments after the receiver, and `self` is
+the receiver. Every call below goes to `worldMaster` or `desktopWidget`. The
+methods read no inventory or company state.
+
+| Method | Calls |
+| --- | --- |
+| `showSupplyLimit(A1..A6)` | `desktopWidget:showLog(worldMaster,40,self,33,0,0,A3,A4,A5,A6)` |
+| `pETradeErrLimit(A1..A6)` | `worldMaster:say(self,33,0,0,A3,A4,A5,A6)`, then `worldMaster:say(self,11)` |
+| `pESuppylMaxErrKeyWait(A1..A7)` | `worldMaster:say(self,26)`. When `A3 == true`, then `worldMaster:say(self,67,A4,A5,A6,A7)` |
+| `pESuppylSealMaxErr` | `worldMaster:say(self,12)` |
+| `pETradeErr` | `worldMaster:say(self,11)` |
+
+`A1` and `A2` are not read by the three methods that take arguments. The
+spellings `pESuppyl` are the script's own names.
+
+The `noc001` sheet rows read as follows in English.
+
+| Row | English text |
+| ---: | --- |
+| 11 | You were unable to complete the transaction. Please check your inventory and try again. |
+| 12 | You were unable to complete the transaction. You have already reached your current rank's company seal cap. |
+| 26 | You were unable to complete the transaction. The delivery quota for that item has already been filled. |
+| 33 | `Time Remaining:` hours and minutes, then `Delivery Status:` two numbers |
+| 67 | `Time Remaining:` hours and minutes, then `Delivery Status:` two numbers |
+
+Rows 33 and 67 print the minutes with a leading zero below 10. Their number
+tokens select supplied values by position, where `E8 02` is the first value
+after the row ID, as the
+[sanction message](sanction-company-buffer-contract.md) also uses it.
+
+| Row | Hours | Minutes | Delivery Status, left | Delivery Status, right |
+| ---: | --- | --- | --- | --- |
+| 33 | third value, `A3` | fourth, `A4` | fifth, `A5` | sixth, `A6` |
+| 67 | first value, `A4` | second, `A5` | third, `A6` | fourth, `A7` |
+
+The two literal zeros in the row 33 calls fill the first two positions, which
+the row's time and status tokens do not select.
+
+The row text names the last pair `Delivery Status`. The script does not
+establish what a server counted there.
+
+| Representation | Locator | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| Canonical source | `lua/scripts/quest/scenario/noc/noc001.lua` | 12708 | `F009DB11A9123250F304EEF932D6D88A8820619F9701D7F1B41CD9DFEF9F25C5` |
+| LPB under `client/script/` | `tp5rq/r75w9s1v/wv7/wv7jji.le.lpb` | 5273 | `7436564700740AE1558A4653194C7E7837FD3B3436B6603EE889754BF2FFD90E` |
+| Sheet export | `csv/noc001.csv` | 55694 | `824A07144A33B07661B5720E352F9C03A0E12ED68E795754586D5CA028EDDE9A` |
+
+The relevant source methods are at lines 442-590.
+
 ## Explicit close and evidence limits
 
 The selector contains no close request. Separate
