@@ -15,6 +15,10 @@ unverified native or server behavior.
 ## Commands and character state
 
 - [Content command client route](content-command-client-route.md)
+- [Action bar placement gate](action-bar-placement.md)
+- [Command relation result consumers](command-relation-consumer-contracts.md)
+- [Caravan chocobo command client contract](caravan-chocobo-command-contract.md)
+- [Equip point coverage contract](equip-point-coverage-contract.md)
 - [Player command routes and request guard](player-command-event-routes.md)
 - [Passive-mode command state check](passive-mode-command-contract.md)
 - [Desktop main stat handler and target release](desktop-main-stat-target-release.md)
@@ -103,6 +107,13 @@ unverified native or server behavior.
 ## Quests and events
 
 - [Event, Director and actor operands](event-actor-operands.md)
+- [Command and NPC event operands](event-command-operands.md)
+- [Actor and Director initializer operands](actor-director-initializer-operands.md)
+- [Quest text and menu operands](quest-text-and-menu-operands.md)
+- [Local guildleve dialogue producer boundary](passivegl-dialogue-producer.md)
+- [Materia conversion objective and result boundary](materia-conversion-objective-contract.md)
+- [Ingram and Morys private-scene contracts](ingram-morys-private-scene-contracts.md)
+- [Marauder reward and barrel scene contracts](marauder-reward-scene-contracts.md)
 - [Runtime operand and producer boundaries](runtime-operand-boundaries.md)
 - [Content director and scene contracts](content-director-ui-contracts.md)
 - [Content timing and operand authority](content-timing-value-evidence.md)
@@ -170,6 +181,7 @@ unverified native or server behavior.
 - [Mount damage evidence](retail-mount-damage-finding.md)
 - [Ferry service evidence](retail-ferry-service-finding.md)
 - [Area-base client initialization](area-base-client-initialization.md)
+- [CutScene initialization callback branches](cutscene-initialization-callback.md)
 - [Cutscene replay and skip contract](cutscene-replay-skip-contract.md)
 - [Desktop widget mode around a cut scene](desktop-widget-cutscene-mode-contract.md)
 - [Cut scene caption script route](cutscene-caption-script-route.md)
@@ -270,5 +282,6 @@ unverified native or server behavior.
 - [Comments and prose](ai_agents/comments-and-prose.md)
 - [Evidence and claims](ai_agents/evidence-and-claims.md)
 - [Retail-input validation](ai_agents/retail-input-validation.md)
+- [Test authoring](ai_agents/test-authoring.md)
 
 `tools/validate_corpus.py` checks that the local Markdown links listed here exist.
