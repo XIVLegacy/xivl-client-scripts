@@ -644,6 +644,62 @@ prototype is `0.9`. Connector `0.380` resolves the Ask widget at PC `12`
 (`0x24D51`) and reads nine result positions at PC `25` (`0x24D85`), so the
 four-value code-22 result leaves its remaining positions nil.
 
+## Retainer item discard
+
+The Trash button of `Ask/RetainerItemListWidget` is offered for selected
+package `1` when the item is not equipping. The retainer list opens
+`ItemEditWidget` with owner `4`. For that owner `commandThrow` is false, so OK
+issues no `executePlayerItemWaste`. It calls the parent's
+`setItemEditData(13,3,stack)`, where `stack` is the selected item's count, or
+`1` for a non-stackable item. When `checkCertainItem` returns false, OK passes
+operand `12` instead, which only clears `editWidgetOpen` in the parent.
+
+`setItemEditData` with a first operand other than `12` sets
+`chosenOperation = 13` and `waittrash = true`, and stores the selected package,
+item and count. `getAskResult` then returns `(13,package,item)`.
+`OrdinaryRetainer.eventTalkRetainerItemList(2)` resolves the item and returns
+the code-13 tuple listed above, whose count is `I._countStack()`.
+
+The selection handler returns without acting while `waittrash` is true.
+`updateItemList` clears it after a nonzero package update once
+`updatecountbaz` is zero, and `initAsk` initializes it to false. No other
+script path clears it, and `eventReturnResult` handles only `31/32`.
+
+| Member and prototype | Zero-based PC | Decoded offset | Operation |
+| --- | --- | --- | --- |
+| Ask list `0.55` | `122,124,126,224` | `0x9F61,0x9F69,0x9F71,0xA0F9` | Tests equipping and sets Trash visibility in the package-1 branch. |
+| Item edit `0.5` | `82-93` | `0x153F-0x156B` | Tests `checkCertainItem` and passes operand `12` on false. |
+| Item edit `0.5` | `105-110` | `0x159B-0x15AF` | Calls `setItemEditData(13,3,stack)`. |
+| Ask list `0.61` | `3,5` | `0xB483,0xB48B` | Sets operation 13 and `waittrash`. |
+| Ask list `0.66` | `9-18` | `0xBB72-0xBB96` | Returns the three-value result. |
+| Ask list `0.41` | `121` | `0x7FC5` | Tests `waittrash`. |
+| Ask list `0.57` | `84,236` | `0xA9E1,0xAC41` | Guards on `updatecountbaz`, then clears `waittrash`. |
+
+These paths establish the client request and its release condition. They do not
+establish a server policy or a retail reply sequence.
+
+## Retainer widget open result
+
+`openRetainerTradeWidget` and `openRetainerItemListWidget` return false when
+the desktop widget has no retainer. `eventTalkRetainerItemTrade(1)` and
+`eventTalkRetainerItemList(1)` return first value `0` when the open result is
+exactly false. Otherwise the trade method returns first value `1` and the list
+method returns first value `2`.
+
+`selectRetainerTradeWidget` returns zeros when the widget is absent, and
+`eventTalkRetainerItemTrade(2)` then returns first value `1`. The same `1`
+follows a selection whose item does not resolve, so it does not by itself
+identify a missing widget.
+
+| Member and prototype | Zero-based PC | Decoded offset | Operation |
+| --- | --- | --- | --- |
+| Connector `0.374`, `0.378` | `5` | `0x24931,0x24C13` | Returns false without a retainer. |
+| Connector `0.376` | `8` | `0x24A51` | Skips selection when the widget is nil. |
+| OrdinaryRetainer `0.6` | `23,31` | `0x94A,0x96A` | Tests the trade open result and returns 0. |
+| OrdinaryRetainer `0.7` | `28,40` | `0xCF0,0xD20` | Tests the list open result and returns 0. |
+| OrdinaryRetainer `0.6` | `122,128` | `0xAD6,0xAEE` | Returns 1 as the first value of the trade tail. |
+| OrdinaryRetainer `0.7` | `344,354` | `0x11E0,0x1208` | Returns 2 as the first value of the list tail. |
+
 ## Direct retainer repricing boundary
 
 Both retainer item-list variants return false from `operateBazaarSell`
@@ -748,6 +804,7 @@ Decoded payload SHA-256 values pin the instruction offsets below.
 | `widget/ask/retaineritemlistwidget.lua` | `408cf496ed3fcda95c53a6925cc9c8e689c517e37893e6d566e55e0a64aae469` |
 | `chara/npc/object/retainerfurniture.lua` | `4a8af6a781c1e364dbdba23eda8824845f4d05b2b755a30402f5b3e18b03cee7` |
 | `widget/itemlistwidget.lua` | `f92b2bef0eac76acfc8896da338275659e14a8b826d944cc39634eb6defadded` |
+| `widget/itemeditwidget.lua` | `ae1ee7ba0f128c3128a1695b99177755e5a6590d240bb21e7f8de29b5c06fdf8` |
 
 ## Other-retainer Bazaar entry
 

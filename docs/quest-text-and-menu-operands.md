@@ -56,6 +56,53 @@ and 21 rather than noc000 rows 66 and 67
 retain their own text owner. The noc000 expression layout above does not
 authenticate the noc001 row layout.
 
+## Noc001 company officer lines
+
+The five methods below take `(self, player, npc, company)`. Each compares
+`company` with 1, 2 and 3 and keeps its initial row for any other value,
+including nil
+(`lua/scripts/quest/scenario/noc/noc001.lua:56-194,308-334,593-622`, source
+SHA-256 `f009db11a9123250f304eef932d6d88a8820619f9701d7f1b41cd9dfef9f25c5`).
+
+| Method | `noc001` rows for company 1, 2, 3 | Row for any other value |
+| --- | --- | --- |
+| `pENPCAskNowTalk` | 22, 23, 24 | 23 |
+| `pENPCAskSupplyWelcome` | 17, 18, 19 | 17, without the salute |
+| `pENPCAskSupply`, speech after menu answer 2 or 3 | 7, 8, 9 | 7 |
+| `eventQuestAskExWelcome` | 38, 39, 40 | 38 |
+| `eventQuestCantEx` | 34, 35, 36 | 34 |
+
+`eventQuestCantEx` also passes `company` to `worldMaster` row 37 as its
+formatting argument. The original resource is
+`client/script/tp5rq/r75w9s1v/wv7/wv7jji.le.lpb` (LPB SHA-256
+`7436564700740AE1558A4653194C7E7837FD3B3436B6603EE889754BF2FFD90E`,
+[retail_lua_coverage.json](../manifests/retail_lua_coverage.json)). Which actor
+calls these methods and which company value a server supplies are outside this
+script.
+
+## Fsh306 fish order operands
+
+`Fsh306` loads text `(135,"fsh306")`
+(`lua/scripts/quest/scenario/fsh/fsh306.lua`, source SHA-256
+`0c9e9d5dcceef511540e1c39ad8ce721b8c8a8a2eb587c7a2efd7a20c955c93a`).
+
+| Method, source lines | Call | Formatting arguments |
+| --- | --- | --- |
+| `processEvent015(self, A1, A2, A3)`, 431-462 | Rows 25, 26, then 27 | Row 27 argument 1 is `A3`. |
+| `processEvent015_3(self, A1, A2, A3, A4)`, 486-506 | Row 101 | Argument 1 is `A3` and argument 2 is `A4`. |
+
+Rows 27 and 101 of `xivl-client-data:csv/fsh306.csv` (SHA-256
+`7919bfd58365072873dd2127a7cdb96937df5f7de8a5024bd885b3587e75bfc8`) switch the
+fish name on argument 1. In order, switch values 1 through 5 select items
+3011213, 3011203, 3011209, 3011217 and 3011225. Row 101 presents argument 2 as
+the number of bells left to deliver the fish.
+
+The original resource is
+`client/script/tp5rq/r75w9s1v/4r2/4r2gjd.le.lpb` (LPB SHA-256
+`8B3F34385147F0AE766009A00DC8C30E73AC9A9F753D5B1FC7DFE6F169D9E3EE`,
+[retail_lua_coverage.json](../manifests/retail_lua_coverage.json)). How a
+server picks the fish and measures the remaining bells is not established.
+
 ## Man2u0 fixed-item messages
 
 The canonical `Man2u0.initText` loads `(1367,"man2u0")`
