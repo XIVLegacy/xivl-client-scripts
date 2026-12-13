@@ -651,7 +651,8 @@ package `1` when the item is not equipping. The retainer list opens
 `ItemEditWidget` with owner `4`. For that owner `commandThrow` is false, so OK
 issues no `executePlayerItemWaste`. It calls the parent's
 `setItemEditData(13,3,stack)`, where `stack` is the selected item's count, or
-`1` for a non-stackable item.
+`1` for a non-stackable item. When `checkCertainItem` returns false, OK passes
+operand `12` instead, which only clears `editWidgetOpen` in the parent.
 
 `setItemEditData` with a first operand other than `12` sets
 `chosenOperation = 13` and `waittrash = true`, and stores the selected package,
@@ -667,6 +668,7 @@ script path clears it, and `eventReturnResult` handles only `31/32`.
 | Member and prototype | Zero-based PC | Decoded offset | Operation |
 | --- | --- | --- | --- |
 | Ask list `0.55` | `122,124,126,224` | `0x9F61,0x9F69,0x9F71,0xA0F9` | Tests equipping and sets Trash visibility in the package-1 branch. |
+| Item edit `0.5` | `82-93` | `0x153F-0x156B` | Tests `checkCertainItem` and passes operand `12` on false. |
 | Item edit `0.5` | `105-110` | `0x159B-0x15AF` | Calls `setItemEditData(13,3,stack)`. |
 | Ask list `0.61` | `3,5` | `0xB483,0xB48B` | Sets operation 13 and `waittrash`. |
 | Ask list `0.66` | `9-18` | `0xBB72-0xBB96` | Returns the three-value result. |
@@ -681,7 +683,8 @@ establish a server policy or a retail reply sequence.
 `openRetainerTradeWidget` and `openRetainerItemListWidget` return false when
 the desktop widget has no retainer. `eventTalkRetainerItemTrade(1)` and
 `eventTalkRetainerItemList(1)` return first value `0` when the open result is
-exactly false, and `1` otherwise.
+exactly false. Otherwise the trade method returns first value `1` and the list
+method returns first value `2`.
 
 `selectRetainerTradeWidget` returns zeros when the widget is absent, and
 `eventTalkRetainerItemTrade(2)` then returns first value `1`. The same `1`
@@ -694,6 +697,8 @@ identify a missing widget.
 | Connector `0.376` | `8` | `0x24A51` | Skips selection when the widget is nil. |
 | OrdinaryRetainer `0.6` | `23,31` | `0x94A,0x96A` | Tests the trade open result and returns 0. |
 | OrdinaryRetainer `0.7` | `28,40` | `0xCF0,0xD20` | Tests the list open result and returns 0. |
+| OrdinaryRetainer `0.6` | `122,128` | `0xAD6,0xAEE` | Returns 1 as the first value of the trade tail. |
+| OrdinaryRetainer `0.7` | `344,354` | `0x11E0,0x1208` | Returns 2 as the first value of the list tail. |
 
 ## Direct retainer repricing boundary
 
