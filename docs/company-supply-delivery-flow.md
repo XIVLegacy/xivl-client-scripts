@@ -386,6 +386,7 @@ methods read no inventory or company state.
 | `pESuppylMaxErrKeyWait(A1..A7)` | `worldMaster:say(self,26)`. When `A3 == true`, then `worldMaster:say(self,67,A4,A5,A6,A7)` |
 | `pESuppylSealMaxErr` | `worldMaster:say(self,12)` |
 | `pETradeErr` | `worldMaster:say(self,11)` |
+| `pELimitErr` | `desktopWidget:showLog(worldMaster,40,self,10)`, then `self:_wait(1)` |
 
 `A1` and `A2` are not read by the three methods that take arguments. The
 spellings `pESuppyl` are the script's own names.
@@ -394,6 +395,7 @@ The `noc001` sheet rows read as follows in English.
 
 | Row | English text |
 | ---: | --- |
+| 10 | The Grand Company is no longer accepting those items. |
 | 11 | You were unable to complete the transaction. Please check your inventory and try again. |
 | 12 | You were unable to complete the transaction. You have already reached your current rank's company seal cap. |
 | 26 | You were unable to complete the transaction. The delivery quota for that item has already been filled. |
