@@ -149,6 +149,30 @@ The menu macro result has these client-visible outcomes:
 * `7` returns `-3`.
 * Any other result returns `0`.
 
+The helper reads rows `104 + i` for its seven options and returns the option
+index `i` of the chosen enabled row, as established in the
+[multiple-text-macro request](multiple-text-macro-request.md#original-result-translation).
+The request's flag order therefore binds each option to one flag:
+
+| Result | English text row in `populaceChocoboLender` | Flag |
+| ---: | --- | --- |
+| 1 | 105, present the company's chocobo issuance | `A4` |
+| 2 | 106, summon your chocobo | `A5` |
+| 3 | 107, change barding | `A6` |
+| 4 | 108, view barding | `gatedA5` |
+| 5 | 109, rent a chocobo | `true` |
+| 6 | 110, learn about rental | `true` |
+| 7 | 111, leave | `true` |
+
+Option 3 has no company comparison in this method. Option 4 is the one that
+uses the town-and-company gated copy of `A5`. For actor class 1500059 the
+forced `false` values disable options 1 through 4. The row texts are paraphrased
+from `xivl-client-data:csv/populaceChocoboLender.csv` (SHA-256
+`309c08d2b20390af958ea8b483f583ead08f700e11f1c1ccdeabea34d85c57df`). Row 109
+displays the literal values 800 gil and 10 minutes rather than formatting
+arguments. That is displayed text, not a charge or a rental duration the server
+is shown to apply.
+
 The fixed prototype and those return branches are also present in decoded
 prototype 2; the menu macro is at PC 39 / offset 1736, and the return sites are
 offsets 1752, 1792, 1840 (two values), 1908, and 1972.
@@ -288,6 +312,13 @@ than `1` restores the caller's appearance code and loops instead of returning
 zero. The confirmed-code return is PC `186`, offset `8286`
 (`populacechocobolender.lua:998-1176`). The method does not return an item ID
 and does not show a separate purchase or deduction operation.
+
+The method applies no range check to `A2`. It previews `A2` through
+`visibleChocobo` before the first menu, and computes the current-selection
+operand from it. A code outside the company's four codes therefore yields an
+operand outside 1 through 4, for example -29 for code 1 with company 2, and no
+choice is disabled as the current one. How the native menu treats such an operand, and whether retail play can
+supply such a code, is not established by this script.
 
 `eventTalkStepBreak(self, A1)` says the actor-class step-break text when
 `A1 != 0`, finishes the talk turn, and always returns integer `0`

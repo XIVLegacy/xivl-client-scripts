@@ -58,6 +58,22 @@ decoded byte-for-byte to the recovered LUAC (SHA256
 `BCAD3160D16813502529467CE5DA17BB3A9BC80C576CD71841708FE7859D7E84`);
 the recovered source identity is in `manifests/content_director_ui_contracts.json`.
 
+`GuildleveBaseClass.init` assigns `guildleveWork._tag` with four named work
+update groups (`guildlevebaseclass.lua:395-453`):
+
+| Group | Listed `guildleveWork` fields |
+| --- | --- |
+| `start` | `startTime` |
+| `signal` | `signal` |
+| `infoVariable` | `aimNum`, `aimNumNow`, `uiState` |
+| `marker` | `markerX`, `markerY`, `markerZ` |
+
+`startTime` and `signal` are listed under different groups. The `start` notice
+in `processUpdateWork` requires the `start` group name, so a delivery of
+`startTime` under `signal` alone does not reach that branch
+(`guildlevebaseclass.lua:625-654`). Which targets a server sends is outside
+this script.
+
 `GuildleveBaseClass` keeps three `markerX/Y/Z` slots. Marker coordinates use a
 separate `marker` work update from the `infoVariable` update used for aim counts
 and UI states. Marker updates refresh the minimap; the map-open path publishes

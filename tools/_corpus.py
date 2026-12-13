@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import bisect
 import json
 import hashlib
 import os
@@ -182,6 +183,15 @@ METHOD_ASSIGN_RE = re.compile(
     r"^L\d+_\d+\.(_?[a-zA-Z][a-zA-Z0-9_]*)\s*=\s*L\d+_\d+\s*$",
     re.MULTILINE,
 )
+# Past the constant operand range the key and value arrive through registers.
+REGISTER_METHOD_ASSIGN_RE = re.compile(
+    r"^L\d+_\d+\[(L\d+_\d+)\]\s*=\s*L\d+_\d+\s*$",
+    re.MULTILINE,
+)
+REGISTER_STRING_RE = re.compile(
+    r'^(L\d+_\d+)\s*=\s*"(_?[a-zA-Z][a-zA-Z0-9_]*)"\s*$',
+    re.MULTILINE,
+)
 STRING_LITERAL_RE = re.compile(r'"([A-Z][A-Za-z0-9_]+)"')
 REQUIRE_RE = re.compile(
     r"^(L\d+_\d+)[ \t]*=[ \t]*require[ \t]*\n"
@@ -190,6 +200,21 @@ REQUIRE_RE = re.compile(
     re.MULTILINE,
 )
 IDENT_RE = re.compile(r"(?<!\w)(_[a-zA-Z][a-zA-Z0-9_]*)")
+
+
+def method_names(content: str) -> list[str]:
+    """Return assigned method names in source order."""
+    found = [(m.start(), m.group(1)) for m in METHOD_ASSIGN_RE.finditer(content)]
+    strings = list(REGISTER_STRING_RE.finditer(content))
+    starts = [m.start() for m in strings]
+    for match in REGISTER_METHOD_ASSIGN_RE.finditer(content):
+        register = match.group(1)
+        index = bisect.bisect_left(starts, match.start())
+        for literal in reversed(strings[:index]):
+            if literal.group(1) == register:
+                found.append((match.start(), literal.group(2)))
+                break
+    return list(dict.fromkeys(name for _, name in sorted(found)))
 
 
 def extract_signals(
@@ -213,13 +238,7 @@ def extract_signals(
                 classes.append(literal)
                 break
 
-    methods: list[str] = []
-    seen_methods = set()
-    for match in METHOD_ASSIGN_RE.finditer(content):
-        name = match.group(1)
-        if name not in seen_methods:
-            seen_methods.add(name)
-            methods.append(name)
+    methods = method_names(content)
 
     requires: list[str] = []
     seen_requires = set()

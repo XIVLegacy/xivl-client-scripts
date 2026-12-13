@@ -10,7 +10,7 @@
     },
     {
       "path": "manifests/retail_lua_coverage.json",
-      "sha256": "46fd1b388a883c0f70fc8a0bae27d08e05a1bfd776ffcac094a6b1ddd4b9d9f4"
+      "sha256": "f5ac3c37d702ba73cfb725687fc3fd2f3294a8661008c7dfaa94dc946ce07d27"
     },
     {
       "path": "manifests/private_lua_corpus.json",
@@ -18,7 +18,7 @@
     },
     {
       "path": "manifests/quest_selector_consumers.json",
-      "sha256": "c0b710f61c6bb95ec71f572fe886794d987a2895876b24baaf689e210f9d5bab"
+      "sha256": "dca2d0eaf59161e80d64d29a7fcfcd3e9b07bd03fcff1c177d8efea6b6dc54b2"
     }
   ],
   "replaySource": {
@@ -316560,5 +316560,5 @@
     "questPresentationReferences": 91,
     "unknownQuestIds": 274
   },
-  "contentSha256": "baedc1af803108ab8752ace20f636a94c615a5deee0e7cf59c9a77b06dc31e0d"
+  "contentSha256": "edc6a41a3e5ea9242b68192c6e49fd4df4a93800ee205497feff1113eea873cd"
 }
