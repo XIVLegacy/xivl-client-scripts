@@ -157,6 +157,43 @@ Sources are `guildlevebaseclass.lua` and `guildleveexecutionwidget.lua`, whose
 identities are pinned in this page, and the override methods of the named
 classes, pinned in [`scripts.json`](../manifests/scripts.json).
 
+### Detect and Survive row 5
+
+`PrivateGLBattleDetectNormal` and `PrivateGLBattleSurviveNormal` repeat the row
+1 to 4 results above and add row 5. `initAsGuildleve` declares the row's work
+values and puts them in an `info` tag group. On an `info` update with a
+positive start time, `processUIUpdate` asks the widget to redraw row 5 through
+`processUpdateContentsInformation(director, "update", 5)`.
+
+| Contract | Detect | Survive |
+| --- | --- | --- |
+| Synced work | `detectNumber` `integer8` | `surviveStop` `boolean`, `surviveTime` `integer16`, `surviveStartTime` `integer16` |
+| Article type | `number`, which is 1 | `time`, which is 3 |
+| `worldMaster` text | 50002 with the guildleve ID and index 4 | 50003 with `getGuildleveWordText()`, which reads column 19 of the guildleve's sheet row |
+| Condition | `get`, which is 2 | `time`, which is 4 |
+| State | `on` when `detectNumber` is above -1, otherwise `off` | `on` when `surviveTime` is above 0, otherwise `cleared` |
+
+Detect passes `detectNumber` as the only row parameter. Index 4 selects
+`guildleve` column 58, the label of Lua index 4.
+
+Survive passes three parameters. The third is 10. While `surviveStop` is true,
+the first two are both `surviveTime`. Otherwise the second is 0 and the first
+is `surviveTime - (serverTime - (startTime + surviveStartTime))`, raised to 0
+when negative, where `serverTime` is `worldMaster:_getServerTime()` and
+`startTime` is the director's start time. `surviveStartTime` is therefore an
+offset from the start of the leve.
+
+No retained observation covers either row, so these scripts do not establish
+which values a server sends.
+
+Sources, decoded from the manifested scripts:
+`lua/scripts/director/guildleve/privateglbattledetectnormal.lua` (4,867 bytes,
+SHA-256 `DA4AD9B1244BDFBEF0CB54891DB8578A2B865EED97A83431C53FB7F08FA16B1A`,
+`manifests/scripts.json:7874-7879`) and
+`lua/scripts/director/guildleve/privateglbattlesurvivenormal.lua` (6,472 bytes,
+SHA-256 `BABB81CBEF952A560F5147ED76DB423E3607A87DAF98581BD170DAE204F5D45B`,
+`manifests/scripts.json:7916-7921`).
+
 ### Guildleve timer, card, and instruction helpers
 
 `GuildleveBaseClass.getTimeLimit` returns the retained `timeLimit`, and
