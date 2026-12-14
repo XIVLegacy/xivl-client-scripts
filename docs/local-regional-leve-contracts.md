@@ -99,14 +99,19 @@ world, server implementation class, or a shared binding for other leve IDs.
 ## Objective consumption and finish
 
 OrbNormal's `getArticleDataOnGuildleveInfo(index)`, root/proto1, returns six
-values. Indices 3 and 4 select
+values. Indices 1, 2, 3 and 4 select
 `(getArticleTypeForInfo("barFraction"),worldMaster,getTextIdForInfo("item"),getGuildleveId(),index,0)`.
-The common return is PC52, offset `0x24E`, `RETURN B=7`.
+The equality tests are at PCs 6, 9, 12 and 29. The first three reach one body
+and the fourth reaches an identical one. The common return is PC52, offset
+`0x24E`, `RETURN B=7`.
 Other indices retain the initialized tuple `(0,nil,0,0,0,0)`.
-`getArticleCondition(index)`, root/proto2, returns `get` for 3 and `smash`
-for 4 (calls PC12/20, offsets `0x34C/0x36C`), with a one-value return at
-PC24 / `0x37C`. Other indices return 0. The base helpers map item -> text
-50002, get -> 2 and smash -> 1.
+`getArticleCondition(index)`, root/proto2, returns `get` for 1, 2 and 3 and
+`smash` for 4 (calls PC12/20, offsets `0x34C/0x36C`), with a one-value return
+at PC24 / `0x37C`. Other indices return 0. The recovered Lua shows empty
+branches for indices 1 and 2, which the bytecode does not have. The base
+helpers map item -> text 50002, get -> 2 and smash -> 1. Text 50002 labels row
+`index` from `guildleve` column `54 + index`
+(`xivl-client-data:docs/message-operand-rows.md`).
 These are article type/text/condition selectors, not collection or kill code.
 Sources: authenticated `director/guildleve/privateglbattleorbnormal.lua:18-113`
 and `guildlevebaseclass.lua:1019-1052,1192-1225`, with original LPB operands.

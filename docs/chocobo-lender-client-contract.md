@@ -170,8 +170,11 @@ forced `false` values disable options 1 through 4. The row texts are paraphrased
 from `xivl-client-data:csv/populaceChocoboLender.csv` (SHA-256
 `309c08d2b20390af958ea8b483f583ead08f700e11f1c1ccdeabea34d85c57df`). Row 109
 displays the literal values 800 gil and 10 minutes rather than formatting
-arguments. That is displayed text, not a charge or a rental duration the server
-is shown to apply.
+arguments. Confirmation row 11 embeds the same two values in its Japanese,
+German, French and Chinese text, and its English text has neither
+(`xivl-client-data:docs/shop-family-audit.md#chocobo-rental-fee-and-duration-text`).
+That is displayed text, not a charge or a rental duration the server is shown
+to apply.
 
 The fixed prototype and those return branches are also present in decoded
 prototype 2; the menu macro is at PC 39 / offset 1736, and the return sites are
@@ -194,10 +197,8 @@ and false returns are at offsets 2675 and 2683.
 `eventUseRentalChocobo(self, A1, A2, A3)` first checks `A2 >= 10`
 (`populacechocobolender.lua:332-370`). The source therefore consumes `A2` as
 a caller-supplied numeric eligibility value. It does not calculate a level or
-rank locally. The static table cross-check describes the corresponding
-requirement as at least one class at level 10 and says the rental rate and
-duration are runtime arguments
-(`xivl-captures:studies/gamerescape-tables/derived/client-column-map-notes.md:1455-1457`).
+rank locally. Row 9 of `xivl-client-data:csv/populaceChocoboLender.csv` states
+the corresponding requirement as at least one class at level 10.
 
 When `A2 >= 10` and `A3 == true`, the method calls
 `A1.getMoneyOnHand(A1, 1000001)` at `root/proto4` PC 40 / offset 3285 and
@@ -208,10 +209,11 @@ true, 0, money, 0, 0)` at PC 55 / offset 3345. A positive confirmation calls
 then performs the fade, talk-turn finish, and returns `true`; any other macro
 result returns `false`. When `A3` is false, or when `A2 < 10`, the method
 speaks the refusal path and returns `false`. `1000001` is the only literal
-wallet lookup identifier in this method. The source contains no literal rental
-price, price comparison, or deduction call, so the actual price and the
-producer of `A2` and `A3` remain outside this frozen client evidence. The
-decoded Boolean return sites are offsets 3437, 3449, and 3549.
+wallet lookup identifier in this method. The script passes no rental price or
+duration operand and has no price comparison or deduction call. The row 11
+figures are text. What a server charges and the producer of `A2` and `A3`
+remain outside this frozen client evidence. The decoded Boolean return sites
+are offsets 3437, 3449, and 3549.
 
 The company input is separate from the numeric rental threshold: the menu
 gates flag `A5` against `work.townId`, and personal and barding paths call
@@ -327,7 +329,7 @@ supply such a code, is not established by this script.
 The item IDs, Grand Company mapping, and `hasItem` calls close the client-side
 barding eligibility contract. The frozen retail corpus does not expose the
 upstream caller that supplies the rental threshold, the Boolean rental mode,
-or the runtime rental price, so those values cannot be given stronger names
+or the rental price a server applies, so those values cannot be given stronger names
 or literal values from this script.
 
 The exact lender-method name search over all `2671` canonical Lua members

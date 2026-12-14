@@ -29,9 +29,9 @@ server timers, objectives, acceptance rules, completion, or rewards.
 `GuildleveExecutionWidget.setArticleType` handles render type 6 by writing its
 first value argument to `TextBlock_Bunshi_<row>` and
 `ProgressBar_<row>.Value`, and its second value argument to
-`TextBlock_Bunbo_<row>` and `ProgressBar_<row>.Maximum`. This records widget
-writes only; render type 6 and the values have no assigned objective or server
-meaning here.
+`TextBlock_Bunbo_<row>` and `ProgressBar_<row>.Maximum`. These are widget
+writes. The base-class values that reach them are described under
+[guildleve execution widget rows](#guildleve-execution-widget-rows).
 
 Source identity: `lua/scripts/widget/guildleveexecutionwidget.lua`, method
 `setArticleType`, maps to
@@ -88,6 +88,74 @@ These details are in `guildlevebaseclass.lua:211,285-364,380,395-453,456,465-472
 `0CD9F9853D1F91C07B583DB2BB7FACC4CB6A0C9C900DD8CF1953435CD19ACA19`,
 `manifests/scripts.json:7833-7836`). The LPB and its decoded
 payload are pinned above.
+
+### Guildleve execution widget rows
+
+`GuildleveBaseClass.init` declares `guildleveWork.aimNum`, `aimNumNow` and
+`uiState` in `_sync` as `integer8` arrays of four, and lists the three in the
+`infoVariable` tag group above.
+
+`GuildleveExecutionWidget.init` hides rows 1 to 7, then calls `updateArticle`
+for rows 1 through `getMaxIndexNumberOnGuildleveInfo()`. The base method
+returns 4, so a class that inherits it draws up to four rows.
+`PrivateGLBattleDetectNormal`, `PrivateGLBattleHuntNormal`,
+`PrivateGLBattleRoundNormal`, `PrivateGLBattleSurviveNormal` and
+`CompanyleveDetectEmote` override it with 5, and `RequestDirector` with 7.
+
+The base data, state, condition and parameter methods accept indices 1, 2, 3
+and 4 and pass the index through. The recovered Lua shows empty branches for
+1 to 3, but the decoded bytecode sends all four equality tests to the same
+body (`root.40`, `root.43`, `root.45` and `root.47`, at payload offsets
+`0x23EB`, `0x27CE`, `0x298A` and `0x2B5A`). For an accepted index they supply:
+
+| Method result | Base value |
+| --- | --- |
+| Article type | `getArticleTypeForInfo("smash")`, which is 6 |
+| Text and operands | `worldMaster` text `getTextIdForInfo("enemy")`, which is 50001, with the guildleve ID and the index |
+| Condition | `getArticleConditionForInfo("smash")`, which is 1 |
+| State | `uiState[index]` |
+| Parameters | `aimNumNow[index]`, then `aimNum[index]` |
+
+`worldMaster` row 50001 uses the index to select `guildleve` column 59, 60, 61
+or 62 for the row label. Item rows use text 50002, which selects column 55,
+56, 57 or 58
+(`xivl-client-data:docs/message-operand-rows.md`).
+
+`getArticleStateForInfo` names the state values, and `setArticleState`
+(`root.9`) applies them. The status icon is `IconControl_Status_<row>` and the
+second icon is `IconControl_StatusComplete_<row>`.
+
+| `uiState` | Name | Row | Status icon | Second icon |
+| ---: | --- | --- | ---: | --- |
+| 0 | `off` | Hidden | None | None |
+| 1 | `on` | Shown | 112 | Condition icon |
+| 2 | `cleared` | Shown | 112 | 118 |
+| 3 | `unfailed` | Shown | 113 | Condition icon |
+| 4 | `failed` | Shown | 113 | 119 |
+
+Condition values 1 to 4 select condition icons 114 to 117. Condition 0 has no
+condition icon. Any state outside 0 to 4 also hides the row.
+
+After initialization, the `processUpdateWork` path described above redraws a
+row only when `aimNumNow` or `uiState` differs from its saved copy. A change to
+`aimNum` alone sends no row update.
+
+The retained observation in
+`xivl-captures:docs/guildleve-12487-observed-lifecycle.md` writes `uiState`
+value 1 to wire slots 0, 1 and 3. INFERRED: wire slot 0 is Lua index 1. The
+nonzero item cells of row 12487 sit in columns 55, 56 and 58, which are the
+labels for Lua indices 1, 2 and 4
+([selected client rows](local-regional-leve-contracts.md)). Wire slot 3 carries
+`uiState` 1 and `aimNum` 2 while the row's fourth static aim field
+(`xivl-client-data:docs/guildleve-selected-row-values.md`) is 0, so the static
+aim tuple does not decide which item rows are on. The same observation writes
+`uiState` 2 on a slot in the frame where its `aimNumNow` reaches `aimNum`.
+
+These scripts do not establish which values a server sends or when.
+
+Sources are `guildlevebaseclass.lua` and `guildleveexecutionwidget.lua`, whose
+identities are pinned in this page, and the override methods of the named
+classes, pinned in [`scripts.json`](../manifests/scripts.json).
 
 ### Guildleve timer, card, and instruction helpers
 
