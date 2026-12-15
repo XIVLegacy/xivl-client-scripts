@@ -207,6 +207,43 @@ Default-camera request and reset edges:
   continuation boundaries only; setter success, readback, apply and save are
   not joined to a completed native or disk outcome.
 
+## Configuration opener
+
+MEASURED. The Configuration form carrier `widget/ConfigWidget.form` is 2930
+bytes with SHA-256
+`2029f43c19dd567ad11946553ba09520fe8f4860bfa85c57ae0f00409d972cbf`. It
+declares `Button_Camera` with Command `UILuaCommands.Operate`, Content
+`@1319`, SqwtStyle `BTN_basis`, MinWidth 208 and Help Value0 `@77411`. It has
+no local command target, parameter, template or click mode, the same shape as
+its `Button_System` and `Button_Sound` siblings.
+
+OBSERVED. The ConfigWidget LPB and decoded payload are those named in the
+[Configuration menu opener](config-sound-widget-contract.md#configuration-menu-opener).
+ConfigWidget `init` (`main/f0`) calls `setConfirmCondition("Button_Camera")`
+at PCs 6-8, the third of eleven such calls after `Button_System` (PCs 0-2) and
+`Button_Sound` (PCs 3-5). In `processUICommandOperate` (`main/f2`), PC 21 tests
+the sender against `Button_Camera`. The matching branch at PCs 23-28 calls
+`desktopWidget:openChildWidget("ConfigCameraWidget", self, true)`. The CALL at
+PC 28 has B=5, C=1 and discards its results. There is no mode argument or
+extra initializer operand, so the route is identical to the System and Sound
+branches. The [common open path](content-director-ui-contracts.md#openwidgetlocal-creation-request)
+owns the creation, parent and visibility guards.
+
+MEASURED. The Camera form carrier `widget/ConfigCameraWidget.form` is 21060
+bytes with SHA-256
+`41726207ee45d2876bf8aebbaa7125419fe251e9c63a8d0d2a0699f451b73295`. Its root is
+`Window_ConfigCameraWidget`, SqwtStyle `WIN_basis_noDecoration`, margin
+`318,64,0,0`, cyclic directional navigation, selecting
+`ControlTemplate_Window_WINBasis`. Its title TextBlock is `@1319`. Its footer
+`Button_Close` declares `UILuaCommands.WidgetClose`, Content `@1318`,
+SqwtStyle `BTN_basis` and MinWidth 120, with no local target, parameter,
+template or click mode. `init` calls `setModal(true)` and the base
+`setCancelCondition` and `setCloseCondition`, and the own method set
+overrides no close handler, so the shared
+[footer close](config-sound-widget-contract.md#footer-close) route applies.
+Native event delivery, pointer admission and visual completion remain
+separate conditions.
+
 ## Finite verification and limits
 
 The bounded instruction-driven checks ran 29 typed cases: 25 ordinary cases
