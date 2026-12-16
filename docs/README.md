@@ -123,6 +123,7 @@ unverified native or server behavior.
 - [Caravan reward guide contract](caravan-reward-client-contract.md)
 - [Caravan entry and question contracts](caravan-entry-client-contract.md)
 - [Guildleve journal lifecycle](guildleve-journal-lifecycle.md)
+- [Guildleve history window contract](guildleve-history-window-contract.md)
 - [Journal confirmation widget interactions](journal-confirm-widget-contract.md)
 - [Journal list confirmation caller](journal-confirm-caller-contract.md)
 - [JournalListWidget row writes](journal-list-row-writes.md)
