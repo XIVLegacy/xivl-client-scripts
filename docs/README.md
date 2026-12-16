@@ -95,6 +95,7 @@ unverified native or server behavior.
   [party root](party-root-widget-contract.md), and
   [close/parent boundaries](social-widget-close-contract.md).
 - Configuration widgets: [nameplate](config-nameplate-widget-contract.md),
+  [target](config-target-widget-contract.md),
   [sound](config-sound-widget-contract.md), [camera](config-camera-widget-contract.md),
   [system](config-system-widget-contract.md), [keyboard/Ask](config-keyboard-widget-contract.md),
   and the [default-camera continuation](default-camera-continuation.md).
