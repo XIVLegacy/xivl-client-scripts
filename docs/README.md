@@ -75,6 +75,7 @@ unverified native or server behavior.
 - [ActionMenu grid visibility](action-menu-grid-visibility.md)
 - [ActionMenu page controls](action-menu-page-controls.md)
 - [ActionMenu recast inputs](action-menu-recast-inputs.md)
+- [ActionMenu show rule](action-menu-show-rule.md)
 - [ActionMenu ShortCutAction route](action-menu-shortcut-action-route.md)
 - [Desktop window shortcut commands](desktop-window-shortcut-commands.md)
 - [Desktop target shortcut commands](desktop-target-shortcut-commands.md)
