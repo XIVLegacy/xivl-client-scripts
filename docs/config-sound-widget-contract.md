@@ -233,6 +233,24 @@ owns retirement and the deferred close of the thread owner. Pointer
 admission, inherited click cue delivery and visual completion remain
 separate conditions.
 
+## Escape Cancel
+
+OBSERVED. ConfigSoundWidget init `root/proto0` PC32 calls `setCancelCondition()`
+and PC34 calls `setCloseCondition()`, the same pair the
+[System child](config-system-widget-contract.md) installs. The shared
+WidgetBase helper subscribes the receiver's `_widget` to `UILuaCommands.Cancel`
+with numeric condition 5. The System page records that the common Cancel
+branch forwards to `processUICommandClose`, which calls
+`desktopWidget:closeWidgetDirect(self)`, and that the child overrides neither
+route. The nine ConfigSoundWidget assignments above override no Cancel or Close
+method, so a delivered Cancel closes the Audio child through the same
+recursive close path as Footer Close.
+
+INFERRED. The common module cited by the System page is the WidgetBase common
+carrier of this page. Native delivery of Escape as `UILuaCommands.Cancel` to a
+modal child, the focused-control bubble and the visual close remain separate
+conditions.
+
 ## Finite checks and limits
 
 The instruction-driven executor ran 22 typed cases: 18 ordinary cases and 4
