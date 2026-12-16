@@ -202,6 +202,46 @@ separate direct apply, save, render, or completion request in these own methods;
 downstream effects remain unknown. Reset is the only local restore request, and
 it is a request sequence rather than proof of a successful native restore.
 
+## Configuration opener
+
+MEASURED. The Configuration form carrier `widget/ConfigWidget.form` is 2930
+bytes with SHA-256
+`2029f43c19dd567ad11946553ba09520fe8f4860bfa85c57ae0f00409d972cbf`. It
+declares `Button_NamePlate` with Command `UILuaCommands.Operate`, Content
+`@1309`, SqwtStyle `BTN_basis`, MinWidth 208 and Help Value0 `@77437`. It has
+no local command target, parameter, template or click mode, the same shape as
+its `Button_System`, `Button_Sound` and `Button_Camera` siblings. The sibling
+`Button_LockOn` declares Content `@1346` and Help Value0 `@77438`.
+
+OBSERVED. The ConfigWidget LPB and decoded payload are those named in the
+[Configuration menu opener](config-sound-widget-contract.md#configuration-menu-opener).
+ConfigWidget `init` calls `setConfirmCondition("Button_NamePlate")` as the
+sixth of eleven such calls, at PCs 15-17, after `Button_System`,
+`Button_Sound`, `Button_Camera`, `Button_ChatFilter` and
+`Button_LogColorSetting`. In `processUICommandOperate`, PC 52 tests the sender
+against `Button_NamePlate`. The matching branch at PCs 54-59 calls
+`desktopWidget:openChildWidget("ConfigNamePlateWidget", self, true)`. The CALL
+at PC 59 has B=5, C=1 and discards its results. There is no mode argument or
+extra initializer operand, so the route is identical to the System, Sound and
+Camera branches. The next branch, PCs 62-69, tests `Button_LockOn` and opens
+`ConfigTargetWidget` the same way. The
+[common open path](content-director-ui-contracts.md#openwidgetlocal-creation-request)
+owns the creation, parent and visibility guards.
+
+MEASURED. The NamePlate form carrier `widget/ConfigNamePlateWidget.form` is
+19548 bytes with SHA-256
+`1725fc82d2a1b83b0cbd67d8bb6d88593ce0ae05ca69f22f6c3c8b6a0983745d`. Its root
+is `Window_ConfigNamePlateWidget`, SqwtStyle `WIN_basis_noDecoration`, margin
+`318,64,0,0`, cyclic directional navigation, selecting
+`ControlTemplate_Window_WINBasis`. Its footer `Button_Close` declares
+`UILuaCommands.WidgetClose`, Content `@1318`, SqwtStyle `BTN_basis` and
+MinWidth 120, with no local target, parameter, template or click mode. `init`
+calls `setModal(true)` and the base `setCancelCondition` and
+`setCloseCondition`, and the own method set overrides no close handler, so the
+shared [footer close](config-sound-widget-contract.md#footer-close) route
+applies. Native event delivery, pointer admission and visual completion remain
+separate conditions.
+
 ## Verification and limits
 
 The independent checker ran 19 typed cases, 11 semantic corruption controls,
