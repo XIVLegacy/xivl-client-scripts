@@ -430,6 +430,55 @@ Visibility 0 (Collapsed) at `0x009B60E7`. These are static layout
 and property requests. Exact pixels, animated texture sampling and
 live retail frame timing remain unverified.
 
+## Region cancel and command end cleanup
+
+The widget overrides `processUICommandClose` and no `processUICommandCancel`
+(`lua/scripts/widget/ask/aetherytelistwidget.lua:56-64`, SHA-256
+`e77f4b91f83dfea4258e3f2c20023289aaa48462308ac26f34eec461b1d4fa9f`). The
+override only calls `setBaseAskResult(-1)`. It does not call `closeWidgetDirect`
+or `close`. The base Cancel forwards to the resolved `processUICommandClose`
+([Desktop root slots](desktop-widget-root-slots.md#abort-sweep-and-deletion)),
+so a Cancel on the region list leaves the widget alive and shown with result
+-1, and `getAskResult` returns nil.
+
+`TeleportCommand.eventRegion` returns that nil and issues no close
+(`lua/scripts/command/system/teleportcommand.lua:151-169`, SHA-256
+`468377e42ad3c05eae7f24d84a00fe89b66ad3cc478de36349e554fd7b326bcd`). Only
+`eventAetheryte` closes the widget, through `closeEventModeWidget`. A region
+Cancel therefore reaches no script close by itself.
+
+The close comes from the player's command lifecycle. `PlayerBaseClass._onPostCommand(self,name,flag)`
+tests `name` against `"commandJudgeMode"` and `"commandContent"`, and
+`_onCommandCancel(self,name,flag)` tests it against those two and three more
+command names. Each calls `desktopWidget:closeAllEventModeWidget()` for a match
+(`lua/scripts/chara/player/playerbaseclass.lua:2027-2046` and `:2134-2159`, SHA-256
+`6226b3fa15dfdbad279b7dba453f8a3b76fcb8b68bad6e14f5403d52987f76e4`). The Desktop
+method calls `closeWidget(4,nil)` and then `closeWidget(5,nil)`
+(`lua/scripts/widget/desktopwidget_connector.lua:11019-11036`, SHA-256
+`9c33f21c1f70a0056147e716d53300634efabe5b744ef6e8690114db21613a01`), which
+closes the category-4 occupant. `_onPreCommand` for the same name orders desktop
+mode 32 and `_onPostCommand` cancels it (`playerbaseclass.lua:2110-2159`).
+
+The native side raises those callbacks at the end of the block record, not when
+the command's Lua callback returns. `commandContent` constructs a Block command
+([Bazaar wire contract](https://github.com/XIVLegacy/xivl-client-structs/blob/main/docs/bazaar-native-wire-contract.md)).
+Its `_onCommandEvent` marks the block as waiting for the server, and the
+matching s2c `0x0131` EndEvent of type 0 ends it. Selector 0 reaches the block's
+slot 2, which calls the Command slot 4 `_onPostCommand` with true. Selector 1
+reaches slot 1, which raises `_onCommandCancel` and then `_onPostCommand` with
+false
+([EndEvent and the client reply](https://github.com/XIVLegacy/xivl-decomp/blob/main/docs/event/npcsay-window-chain.md#endevent-and-the-client-reply),
+[Pre, post and cancel timing](https://github.com/XIVLegacy/xivl-decomp/blob/main/docs/event/event-base-callback-arguments.md#pre-post-and-cancel-timing),
+[EndEvent selectors](https://github.com/XIVLegacy/xivl-decomp/blob/main/docs/event/npc-emote-condition-wire.md#s2c-0x0131)).
+That Command slot 4 is the `_onPostCommand` call site is OBSERVED in the callback
+vector table, and that a `commandContent` Block record takes the slot 2 and slot 1
+paths is INFERRED from the shared Block record classes.
+
+The effect on this widget is that the region list closes when the server ends
+the teleport event after a nil region reply, with the Closing fade of its form.
+The retained list that `eventAetheryte` reuses is not touched earlier, because
+the post callbacks run only at the end.
+
 ## Evidence
 
 The widget's decoded payload is SHA-256
