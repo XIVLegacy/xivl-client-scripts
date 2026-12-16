@@ -35,6 +35,29 @@ branch. The same ConfigWidget form declares `Button_WindowReset`,
 `Button_Macro`, `Button_KeyBoard`, `Button_LogColorSetting`, `Button_Map`
 and the opener buttons above, each with `UILuaCommands.Operate`.
 
+## Configuration opener branches
+
+OBSERVED. The ConfigWidget `processUICommandOperate` handler (decoded payload
+as identified in the
+[Configuration menu opener](config-sound-widget-contract.md#configuration-menu-opener))
+tests each sender below and requests `desktopWidget:openChildWidget(child,
+self, true)` with the same arguments, discarding results. `init` registers all
+eleven buttons through `setConfirmCondition`.
+
+| Sender | Child class |
+| --- | --- |
+| `Button_System` | `ConfigSystemWidget` |
+| `Button_Sound` | `ConfigSoundWidget` |
+| `Button_Camera` | `ConfigCameraWidget` |
+| `Button_ChatFilter` | `LogSettingWidget` |
+| `Button_LogColorSetting` | `LogColorSettingWidget` |
+| `Button_NamePlate` | `ConfigNamePlateWidget` |
+| `Button_LockOn` | `ConfigTargetWidget` |
+| `Button_Map` | `ConfigMapWidget` |
+| `Button_KeyBoard` | `ConfigKeyboardWidget` |
+| `Button_Macro` | `UserMacroEditWidget` |
+| `Button_WindowReset` | `CommonAskWidget` with the string rows 1347, 1348 and 1349 and the mode 2 argument |
+
 ## Child shape
 
 MEASURED. `widget/ConfigTargetWidget.form` declares the root
