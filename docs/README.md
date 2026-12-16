@@ -87,6 +87,7 @@ unverified native or server behavior.
 - [BonusPointAssignWidget local allocation](bonus-point-assign-widget-contract.md)
 - [Point allotment Ask contract](point-allotment-ask-contract.md)
 - [AddressListWidget local interaction](address-list-widget-contract.md)
+- [CommunityMenuWidget list openers](community-menu-widget-contract.md)
 - [LogSettingWidget local settings](log-setting-widget-contract.md)
 - [Tell chat mode, history and reply](tell-chat-mode-and-reply-contract.md)
 - Social widgets: [ignore list](ignore-list-widget-contract.md),
