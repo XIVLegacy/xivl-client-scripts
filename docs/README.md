@@ -210,6 +210,7 @@ unverified native or server behavior.
 - [MiningInputWidget local interaction](mining-input-widget-contract.md)
 - [FellingInputWidget local interaction](felling-input-widget-contract.md)
 - [ItemUseWidget local interaction](item-use-widget-contract.md)
+- [Console tray main menu and battle mode Buttons](console-tray-main-menu-battle-mode-contract.md)
 - [Selected item-use command flow](item-use-command-flow.md)
 - [ItemDetailWidget local display](item-detail-widget-contract.md)
 - [Grand Company shop lifecycle](grand-company-shop-lifecycle.md)
