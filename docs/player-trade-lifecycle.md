@@ -206,6 +206,44 @@ item update in prototype 28, PCs 239-250, clears the published slot
 and decrements a positive `clearcount`. The local button alone stages
 the request. The slot contents change when the item publication arrives.
 
+### Withdraw one offered slot
+
+STATIC. `TradeWidget.openItemListWindow` prototype 3 reads the chosen
+slot with `getSlotData`. A value other than -1 takes the occupied branch,
+which calls the child's `removeItemOperate` with the chosen slot (PC 16).
+The prototype then sets the child modal and asks the desktop to focus it
+(PCs 20-24).
+
+`TradeEditWidget.removeItemOperate` prototype 53, PCs 0-34, writes list box
+8, the slot as index, edit mode 3 and list step 2. It sets the content of
+`Button_EditCommand` and the title text to row 3319, repaints, enables
+`Button_EditCommand`, focuses it and shows grids 3 and 8.
+
+`TradeEditWidget.processUICommandOperate` prototype 34 takes the
+`Button_EditCommand` branch at PC 34. Edit mode 3 (PCs 37-40) calls
+`removeItem` and skips `setMoney` and `setItem`. PCs 54-56 then call
+`selectedBorder` and `gotoParent`. `removeItem` prototype 46, PCs 0-8, calls
+the parent's `clearSlot` and clears `moneyEdit`. `gotoParent` prototype 43
+releases the child modal, calls the parent's `displaySlotItemHelp` and
+focuses the parent.
+
+`TradeWidget.clearSlot` prototype 24, PCs 0-21, returns when the trade
+finished. Otherwise it stages operation 1, focuses the chosen slot button
+and copies the chosen slot into `reservedSlot` and `focusedSlot`. The poll
+takes operation 1 through `TradeWidget.getAskResult` prototype 31, PCs 0-14.
+That branch returns the operation, `reservedSlot` minus 4 and three nils,
+and clears `reservedSlot` and the pending result. The slot contents change
+when the item publication arrives, as for operation 2. The local item update
+clears `reservedSlot` for the published slot.
+
+Escape in mode 3 calls `backtoParent` (`processUICommandCancel`
+prototype 35), which stages nothing. The ChooseSlot handler admits an
+occupied slot and an empty slot by the same checks (see
+[Local offer editing](#local-offer-editing)). The native hit on an occupied
+slot is INFERRED to reach `Label_HoverEffect_N`, because the markup declares
+it as the last hit testable child of the Button regardless of slot data. The
+server's removal of the reservation and the settlement stay open.
+
 ### Inventory row selection and Back
 
 STATIC. The selected `SubItemListWidget` form imports
