@@ -2,8 +2,8 @@
 
 `ConfigTargetWidget` is a configuration child of the Configuration window. It
 installs controls, requests control work-index assignments and opens a reset
-ask. This page records only its opener and close shape. The control dispatch
-is not traced here.
+ask. The two radio groups read and write separate Desktop configuration work
+slots.
 
 ## Evidence and reproduction
 
@@ -75,3 +75,31 @@ overrides no close handler, so the shared
 [footer close](config-sound-widget-contract.md#footer-close) route applies as
 for the NamePlate child. Native event delivery, pointer admission and visual
 completion remain separate conditions.
+
+## Radio group work slots
+
+OBSERVED in the identified LPB. The initializer (prototype 0) calls
+`setConfirmCondition` once for each of the six named radios. The Operate
+handler (prototype 3) compares its second argument after `self` with the full
+control name and requests one `desktopWidget:setConfigWork(slot, value)`
+call on a match.
+
+| Controls | Work slot | A | B | C |
+| --- | ---: | ---: | ---: | ---: |
+| `RadioButton_OperationType_A`, `_B`, `_C` | 13 | 0 | 1 | 2 |
+| `RadioButton_CursorType_A`, `_B`, `_C` | 32 | 0 | 1 | 2 |
+
+The handler does not read `IsChecked` before requesting the write.
+It neither calls `update` nor clears any other radio in those branches.
+The A, B and C comparisons and calls are the first six arms of prototype 3,
+before its distinct reset Button arm.
+
+`update` (prototype 1) calls `desktopWidget:getConfigWork(13)` and then
+`desktopWidget:getConfigWork(32)`, each with one result. Each result is
+compared with numeric 0, 1 and 2. On a match Lua requests
+`setChecked(control, true)` for that group's A, B or C radio, respectively.
+A result outside those three values makes no radio request for that group.
+Lua issues no peer clear. The native checked transition and pointer order
+belong to [Button and ToggleButton](https://github.com/XIVLegacy/xivl-decomp/blob/3f675a39f2fa6b2e5c95582fe1c6c6e374034bbc/docs/input/sqwt-pointer-route.md#button-and-togglebutton).
+The LPB calls establish the work indices and values. Disk serialization
+and consumers of those indices remain separate contracts.
