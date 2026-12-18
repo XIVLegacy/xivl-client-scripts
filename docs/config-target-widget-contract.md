@@ -101,5 +101,25 @@ compared with numeric 0, 1 and 2. On a match Lua requests
 A result outside those three values makes no radio request for that group.
 Lua issues no peer clear. The native checked transition and pointer order
 belong to [Button and ToggleButton](https://github.com/XIVLegacy/xivl-decomp/blob/3f675a39f2fa6b2e5c95582fe1c6c6e374034bbc/docs/input/sqwt-pointer-route.md#button-and-togglebutton).
-The LPB calls establish the work indices and values. Disk serialization
-and consumers of those indices remain separate contracts.
+The LPB calls establish the work indices and values.
+
+## Desktop work mapping
+
+OBSERVED. Desktop connector `getConfigCategory` (prototype 484) resolves
+work 13 to Lua group 1/key 13, `target_type`, and work 32 to Lua group 3/key
+18, `target_cursor_type`. Both are integer records with range 0 to 2 and
+default 0 in the [registered store](https://github.com/XIVLegacy/xivl-client-structs/blob/ca9e160327fda9f69b2da317650a683c166aadc3/docs/user-config-store-contract.md#game-store).
+
+`setConfigWork` (prototype 485) compares against the current record, writes a
+changed value through `_setUserConfig` and then calls `updateConfigWork`.
+On work 13, `updateConfigWork` (prototype 486) calls `cancelLockon` and forwards
+the three results of `getDefaultTargetMode` to `setTargetMode`. Work 32 has
+no arm in that update method. The later consumer of the cursor record and
+disk serialization are separate contracts.
+
+The connector is the
+[`widget/desktopwidget_connector.lua` manifest row](../manifests/retail_lua_coverage.json).
+Its LPB is `n1635q/65rzqvun1635q_7vww57qvs.le.lpb`, 213,487 bytes,
+SHA-256 `0f8ca1585bb97c40d36cbf120dd3f6fa6351927c4530e3fad76a71582af95425`.
+The decoded 213,474-byte Lua payload has SHA-256
+`685a0a6dda2d4ae6fe06a9c684e57efd7e819938e145cb1a4a65df56555bd621`.
