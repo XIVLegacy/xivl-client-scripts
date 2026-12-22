@@ -115,6 +115,29 @@ no value to its caller.
 | A scenario quest of the player has that quest ID | `true`, then that quest object |
 | No scenario quest matches | No values |
 
+`askSelectReleaseQuestWidget` (connector `root/proto185`) opens
+`Ask/JournalListWidget` in mode 5 and returns one value, the selected quest
+ID, with a result of 0 replaced by nil.
+
+The ask widget (`widget/ask/journallistwidget.lua`, 15297 wrapper bytes,
+15284 decoded bytes, SHA-256
+`549bc61fe3c206f1dd080057948a201f2824a785d039fb9f97878d8a31491d33`) produces
+that result as follows:
+
+- A row selection calls `finish(JournalID)`.
+- `processUICommandCancel` (`root/proto1`) and `processUICommandClose`
+  (`root/proto2`) call `finish()` with no argument, which stores 0 in
+  `work.resultJournalID` in mode 5.
+- `getAskResult` (`root/proto6`) returns `work.resultJournalID` alone for
+  modes 2, 5, 6 and 7. Mode 3 also returns `work.guildleveFlag`, mode 4
+  returns only `work.resultSelectFlag`, and other modes return nil.
+
+Mode 5 lists the [scenario quest rows](guildleve-journal-lifecycle.md#journallistwidget-modes-and-row-arguments)
+with no filter on the quest ID. It opens no detail widget, so the
+[ID ranges that hide the abandon button](quest-detail-widget-contract.md#initialization-and-mode-branches)
+do not apply to this selection. `processReleaseQuest` itself sends no abandon
+request. Whether the server refuses such a quest is not established.
+
 The search runs `player:getScenarioQuest(i)` for `i` from 1 to
 `player:getScenarioQuestLength()` and stops at the first match of
 `getQuestId()`.
