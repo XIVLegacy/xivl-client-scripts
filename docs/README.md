@@ -29,6 +29,8 @@ unverified native or server behavior.
 - [Caravan chocobo command client contract](caravan-chocobo-command-contract.md)
 - [Equip point coverage contract](equip-point-coverage-contract.md)
 - [Player command routes and request guard](player-command-event-routes.md)
+- [Login event command codes](login-event-command-contract.md)
+- [Logout command prompts and countdown](logout-command-contract.md)
 - [Passive-mode command state check](passive-mode-command-contract.md)
 - [Desktop main stat handler and target release](desktop-main-stat-target-release.md)
 - [Standard emote command targets](standard-emote-command-contract.md)
