@@ -93,8 +93,21 @@ can enter the command's map and then disappear in the widget, and neither
 wrapper repairs that additional compaction. The selected script does not
 establish that such a tuple is a valid server input. A nil cost is not numeric
 zero, so nil must not be substituted for the command's exclusion value by
-analogy. Later code can also set a retained display cost to zero after the
+analogy. Later code sets some retained display costs to zero after the
 compaction, so a displayed zero does not imply omission.
+
+| Retained destination ID | Display cost is set to zero |
+| --- | --- |
+| 1280035, 1280094, 1280095, 1280121, 1280122 | Always. |
+| 1280032, 1280034, 1280064, 1280065, 1280092 | When `worldMaster:_getSpecialEventWork(9)` equals 20. |
+| Any other | Never. |
+
+The loop is `root/proto3` PCs 333-373. The work comparison is PCs 350-356 and
+the unconditional chain is PCs 357-370. The decompiled text does not show
+these value sets (see
+[equality-chain rendering](unluac-equality-chain-rendering.md)). This changes
+only the cost passed to the widget. It does not establish what a server
+charges.
 
 If all IDs are omitted, the widget supplies its zero-ID fallback row, which
 does not set a destination result. Closing produces nil, and the destination

@@ -41,6 +41,28 @@ in `manifests/scripts.json`. `talkWelcome` is `root/proto1`, code offset
 (`0x03E5`-`0x03ED`). These are static observations of extraction
 `2012.09.19.0001`, not a runtime repair observation.
 
+## Welcome speech by actor class
+
+`talkWelcome(self, player, A2, A3, A4)` selects a speech row by actor class.
+It speaks only when A2 equals Boolean true.
+
+| Actor classes | Row rule |
+| --- | --- |
+| 1500242, 1500245, 1500246, 1500249, 1500259 | A3 equal to 20 gives row 87, otherwise row 102. |
+| 1500239, 1500243, 1500251, 1500256, 1500261 | A4 equal to true gives row 102, otherwise row 87. |
+| 1500237, 1500240, 1500241, 1500254, 1500258 | A3 equal to 20 gives row 102, otherwise row 87. |
+| 1500114 | Rows 37 and 38. |
+| 1500115 | Rows 44 and 45. |
+| 1500116 | Rows 51 and 52. |
+| Any other class | Row 87. |
+
+The classes named in the table open
+`self:askExtendWidget(self, 1, 4, 1, 1)`. Any other class opens
+`desktopWidget:askForEventMode` with `(self, self, self, 1, false, true, 1,
+{2, 5})`. The class chains start at `root/proto1` PCs 9, 27, 50 and 73, and
+PC 98 selects the other-class menu. The meanings of A3 and A4 and the text of
+these rows are not established here.
+
 ## NPC item-selection menu
 
 `PopulaceItemRepairer.selectItem(self,A1,A2,A3,A4,A5,A6,A7,A8,A9)`

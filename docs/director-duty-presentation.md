@@ -100,6 +100,19 @@ false it opens banner 13, the abandon banner. When `uiStep` is 1 it sets it to
 0 and requests `finish`. A director that is finalized without reaching step 80
 or 90 therefore shows the abandon banner.
 
+`processMapOpenMessage` marks the map navigation widget in group 2 without
+clearing it first.
+
+| `step` | Markers |
+| --- | --- |
+| 20, 30, 80, 90 | Slot 0 at chocobo 1. |
+| 70 | Each of chocobos 1-3 with status 4, in consecutive slots from 0. |
+| Any other, including 50 and 60 | None. |
+
+The decompiled text shows only the step 90 member of the first set. Both
+`CaravanGuardDirector` chunks share this method (`root/proto7` PCs 2-12 and
+30, see [equality-chain rendering](unluac-equality-chain-rendering.md)).
+
 ## Duty timer inputs
 
 These widget methods write the properties of a `TimerLabel`. Each sets
@@ -154,8 +167,12 @@ on its first parameter after `self` only when the second equals `noticeEvent`.
 (`director/instanceraid/instanceraidbaseclass.lua:99-106`). The override calls
 `_resetFade` unconditionally and does not close content widgets.
 
-No other director script defines `_onEventCancel`. What raises the callback was
-not traced.
+No other director script defines `_onEventCancel`.
+
+The native routes that raise the callback are in
+`xivl-decomp:docs/event/event-cancel-routes.md`. For a server ordered director
+event, s2c `0x0131` selector 4 or 5 raises it only while a delegated function
+is running. A warp of the local player can raise it on the same condition.
 
 ## Director classes without their own behavior
 
