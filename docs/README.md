@@ -119,6 +119,8 @@ unverified native or server behavior.
 - [Marauder reward and barrel scene contracts](marauder-reward-scene-contracts.md)
 - [Runtime operand and producer boundaries](runtime-operand-boundaries.md)
 - [Content director and scene contracts](content-director-ui-contracts.md)
+- [Director duty presentation](director-duty-presentation.md)
+- [Content group party restriction](content-group-party-restriction.md)
 - [Content timing and operand authority](content-timing-value-evidence.md)
 - [Caravan reward guide contract](caravan-reward-client-contract.md)
 - [Caravan entry and question contracts](caravan-entry-client-contract.md)
