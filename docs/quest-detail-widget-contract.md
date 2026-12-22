@@ -48,6 +48,13 @@ branch at PC174:
 | 204-209 | `setText(W,"TextBlock_Number",228,C1,C2)` |
 | 210-212 | `setLogicalFocus(W,"Button_Undertake")` |
 
+`getQuestCount` (connector `root/proto196`) returns the number of non-nil
+`getScenarioQuest(i)` entries and then `getScenarioQuestLength()`. The player
+work declares `questScenario` as 16 actor entries, so `TextBlock_Number`
+receives the held quest count and that capacity. The offer branch passes the
+two values only to `setText`. It does not disable `Button_Undertake` when
+they are equal.
+
 Mode 1 instead takes PCs 115-173. That branch hides `Button_Destruction` for
 quest IDs 110001-110059, 111200-111339 and 110869, and registers it as a
 confirm control otherwise. It registers `Button_OpenMap` and `Button_Close`,

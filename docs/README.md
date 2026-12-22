@@ -226,6 +226,7 @@ unverified native or server behavior.
 - [CutScene initialization callback branches](cutscene-initialization-callback.md)
 - [Cutscene replay and skip contract](cutscene-replay-skip-contract.md)
 - [Desktop widget mode around a cut scene](desktop-widget-cutscene-mode-contract.md)
+- [Desktop widget modes, HUD visibility and control lock](desktop-widget-mode-hud-contract.md)
 - [Cut scene caption script route](cutscene-caption-script-route.md)
 - [Cutscene message, choice and effect widget clips](cutscene-clip-callback-contracts.md)
 - [Shared quest, NPC and Director event helpers](quest-npc-presentation-helpers.md)

@@ -194,8 +194,9 @@ does, and hashed before XML parsing.
 
 ## Limits
 
-- The other flags that the later arms of `setDesktopModeDetail` write for
-  each mode, and static widget 8, are not mapped here.
+- The other values that `setDesktopModeDetail` writes for each mode, and
+  static widget 8, are in the
+  [mode and control lock contract](desktop-widget-mode-hud-contract.md).
 - Mode 64 has a level and counts as a cut scene mode, but the constants
   of `setDesktopModeDetail` do not include 64, so no arm of it names that
   mode.
