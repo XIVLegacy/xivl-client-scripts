@@ -76,9 +76,15 @@ class. The helper's full byte identity and static locator are canonical in the
 | ---: | ---: |
 | 1500006 | 1 |
 | 1500061 | 2 |
-| 1500059 | 3 |
+| 1000840 or 1500059 | 3 |
 
-The `1000840` branch is empty, so this source does not assign it a town. It
+The decompiled text shows an empty `1000840` branch. In the original bytecode
+the equal exits of the `1000840` and `1500059` comparisons both reach the
+`townId = 3` assignment (`root/proto0` PCs 32-38). Any other actor class gets
+no town. The two classes also share one arm in `eventUseMyChocobo` (value 81,
+cutscene `cho0u210`) and `eventAfterChocoboName` (`cho0u120`), but
+`eventTalkWelcome` speaks row 2 for 1000840 and row 84 for 1500059. See
+[equality-chain rendering](unluac-equality-chain-rendering.md). The method
 then stores `work.companyRank = 31` and calls `_setGroundOn(false)`
 (`populacechocobolender.lua:39-68`). No later function in this class reads
 `companyRank`; it is not a demonstrated rank gate.

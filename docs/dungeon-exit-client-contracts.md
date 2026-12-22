@@ -21,11 +21,17 @@ source hashes are in [`scripts.json`](../manifests/scripts.json).
 ## Prompt and marker behavior
 
 `RaidDungeonExit.initForEvent` loads text bank 6736 as `raidDungeonExit`.
-Its `askYesNo` selector 3 calls
-`askExtendWidget(self, 7, 2, 1, 2, A2)`, saves its one result, and jumps to
-the shared return. In prototype code offset `0x1DA`, zero-based PCs 4-15
-establish this branch and show that it bypasses the later prompt-row 1 and
-row 4 calls. The matched decoded payload SHA-256 is
+`askYesNo(self, selector, A2, A3, A4)` takes one of two paths.
+
+| Selector | Calls | Result |
+| --- | --- | --- |
+| 0 or 3 | `askExtendWidget(self, 7, 2, 1, 2, A2)` | That call's one result. |
+| Any other value, including nil | `askExtendWidget(self, 1, 2, 1, 2, A2)`, then `askExtendWidget(self, 4, 2, 1, 2, A3, A4, A2)` only when the first returns 1 | The last result obtained. |
+
+In prototype code offset `0x1DA`, zero-based PCs 1-15 show that selectors 0
+and 3 share the row 7 call and bypass rows 1 and 4. The comparisons with 1, 2
+and 4 at PCs 17-25 have no effect because both exits of each reach the row 1
+call. The matched decoded payload SHA-256 is
 `5871e982bb1139fc396d81fecaa45ff7fcb5b9ee9af6eebfd4b90cf3b52fa490` in
 `manifests/retail_lua_coverage.json`. This is a prompt-result contract; it
 does not establish an exit destination or movement.

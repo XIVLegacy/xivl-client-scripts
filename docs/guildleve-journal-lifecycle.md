@@ -381,6 +381,19 @@ Mouse routing and live delivery to the Journal remain unobserved.
 | 5 | `addQuestList` | Calls `finish(JournalID)`. |
 | 6 | `addPassiveGuildleveList` | Calls `finish(JournalIndex)`. |
 
+`getAskResult` (`root/proto6`) depends on the mode.
+
+| Mode | Returned values |
+|---:|---|
+| 2, 5, 6, 7 | `resultJournalID` |
+| 3 | `resultJournalID`, `guildleveFlag` |
+| 4 | `resultSelectFlag` |
+| Any other | nil |
+
+`processUICommandCancel` (`root/proto1`) calls `finish()` with no argument in
+modes 1 through 7. The decompiled text does not show every member of these
+sets (see [equality-chain rendering](unluac-equality-chain-rendering.md)).
+
 The active-list builder skips ID 0, reads each remaining ID from its player
 slot, queries `isDoneGuildleveById` and `isCheckedGuildleveById`, and writes
 type 1, the ID, and the slot as `JournalType`, `JournalID`, and

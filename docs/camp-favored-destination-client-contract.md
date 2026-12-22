@@ -23,6 +23,39 @@ Source: `xivl-client-data:manifests/tables.json`, selected rows of
 key. The corresponding script branch is `root/proto1` PCs 117-136,
 decoded offsets `0x039C`-`0x03E8`.
 
+## Actor class, destination and displayed amount
+
+`defTalk` selects a destination from the actor class, then selects the number
+it supplies to speech row 49 from that destination.
+
+| Actor class | Destination | Row 49 amount |
+| ---: | ---: | ---: |
+| 1500007 | 1280002 | 500 |
+| 1000361 | 1280003 | 1000 |
+| 1500008 | 1280004 | 4000 |
+| 1500009 | 1280005 | 2000 |
+| 1500010 | 1280006 | 4000 |
+| 1500068 | 1280062 | 500 |
+| 1500069 | 1280063 | 4000 |
+| 1500070 | 1280064 | 1000 |
+| 1500071 | 1280065 | 5000 |
+| 1500072 | 1280066 | 2000 |
+| 1500073 | 1280032 | 500 |
+| 1500074 | 1280033 | 1000 |
+| 1500075 | 1280034 | 2000 |
+| 1500076 | 1280035 | 5000 |
+| 1500077 | 1280036 | 4000 |
+| 1500078 | 1280092 | 4000 |
+| 1500079 | 1280093 | 4000 |
+| 1500080 | 1280094 | 3000 |
+| 1500081 | 1280095 | 5000 |
+| 1500082 | 1280096 | 4000 |
+| 1500083 | 1280121 | 5000 |
+| 1500084 | 1280122 | 5000 |
+
+The amount chain is `root/proto1` PCs 578-631. Row 49 is reached only on the
+continued path below. These are displayed values, not established charges.
+
 ## Supplied state and result
 
 Write the method inputs as `(self, player, F1, F2, F3, S, T)`.
