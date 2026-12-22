@@ -100,6 +100,19 @@ false it opens banner 13, the abandon banner. When `uiStep` is 1 it sets it to
 0 and requests `finish`. A director that is finalized without reaching step 80
 or 90 therefore shows the abandon banner.
 
+`processMapOpenMessage` marks the map navigation widget in group 2 without
+clearing it first.
+
+| `step` | Markers |
+| --- | --- |
+| 20, 30, 80, 90 | Slot 0 at chocobo 1. |
+| 70 | Each of chocobos 1-3 with status 4, in consecutive slots from 0. |
+| Any other, including 50 and 60 | None. |
+
+The decompiled text shows only the step 90 member of the first set. Both
+`CaravanGuardDirector` chunks share this method (`root/proto7` PCs 2-12 and
+30, see [equality-chain rendering](unluac-equality-chain-rendering.md)).
+
 ## Duty timer inputs
 
 These widget methods write the properties of a `TimerLabel`. Each sets

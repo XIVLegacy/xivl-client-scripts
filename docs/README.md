@@ -16,6 +16,7 @@ unverified native or server behavior.
 
 - [NPC talk, menu and salute helpers](npc-talk-and-menu-helpers.md)
 - [NPC map-marker class overrides](npc-map-marker-overrides.md)
+- [Company warp actor initialization](company-warp-initialization.md)
 - [Place-driven command slots](place-driven-command-slots.md)
 - [Quest completion history request](quest-completion-history-request.md)
 - [Cutscene replay argument codes](cutscene-replay-argument-codes.md)
