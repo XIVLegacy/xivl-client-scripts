@@ -135,6 +135,10 @@ unverified native or server behavior.
 - [Standard craft command numbering](craft-standard-command-numbering.md)
 - [Production gift command lists](production-gift-command-lists.md)
 - [HarvestJudge message, range and turn calls](harvest-judge-message-and-range-calls.md)
+- [Command effective parameters](command-effective-parameters.md)
+- [Attack volume, ammunition and command category predicates](command-attack-volume-ammo-and-predicates.md)
+- [Equip point and work index maps](equip-point-work-index-maps.md)
+- [Progression parameter getters](progression-parameter-getters.md)
 
 ## Quests and events
 
@@ -325,6 +329,9 @@ unverified native or server behavior.
 - [Item-use target, range and state gates](item-use-target-range-state-gates.md)
 - [Market ward item category and bazaar tax](market-ward-item-category-and-bazaar-tax.md)
 - [Item catalog ID predicates](item-catalog-id-class-predicates.md)
+- [Item quality, spiritbond and materia in item totals](item-quality-spiritbond-materia-totals.md)
+- [Weapon and armor stat accessors](weapon-and-armor-stat-accessors.md)
+- [NPC shop transaction contract](npc-shop-transaction-contract.md)
 
 ## Repository policy
 
