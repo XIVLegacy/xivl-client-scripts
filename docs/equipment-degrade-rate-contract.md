@@ -160,5 +160,3 @@ rather than 90. Single-precision rounding changes the affected set.
 - Any server use of this factor, including which live statistics it scales.
 - The meaning of `setItemDetailEquip` argument 10.
 - A consumer of the three-value condition state.
-- That the decompiled empty branch in the degraded-display test matches the
-  bytecode.
