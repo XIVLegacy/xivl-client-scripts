@@ -106,6 +106,17 @@ unverified native or server behavior.
 - [Monster map-marker selection](monster-map-marker-selection.md)
 - [Monster party nameplate callbacks](monster-party-nameplate-callbacks.md)
 - [NPC map-marker selection](npc-map-marker-selection.md)
+- [Command refusal gates](command-refusal-gates.md)
+- [Command cost and recast inputs](command-cost-and-recast.md)
+- [Combo and reactive command highlight](combo-and-reactive-command-highlight.md)
+- [Command target-control modes](command-target-control-modes.md)
+- [Actor relation codes](actor-relation-codes.md)
+- [Command range and area getters](command-range-shape-contract.md)
+- [Status sheet values: power, life and parameters](status-sheet-values.md)
+- [Status class predicates by status ID](status-class-predicates.md)
+- [Actor potential, level-gap factor and party aggregate](actor-potential-and-level-gap.md)
+- [Skill level, rank cap, category and skill-point table](skill-rank-and-skill-point-contract.md)
+- [General parameter index map](general-parameter-index-map.md)
 
 ## Quests and events
 
@@ -281,6 +292,11 @@ unverified native or server behavior.
   request routes and [sale price modes](bazaar-price-modes.md).
 - [Reward and delivery widget results](reward-widget-result-contracts.md)
 - [Market search and bazaar client contracts](market-search-bazaar-client-contracts.md)
+- [Item sell price](item-sell-price-contract.md)
+- [Equipment degrade rate](equipment-degrade-rate-contract.md)
+- [Item repair eligibility](item-repair-eligibility-contract.md)
+- [Equip tribe codes and level gate](item-equip-tribe-level-gates.md)
+- [Materia fit, Install gates and fee](materia-meld-fit-and-fee.md)
 
 ## Repository policy
 
