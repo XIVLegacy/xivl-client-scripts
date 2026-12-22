@@ -16,8 +16,10 @@ pins both inputs and their canonical outputs.
 | 1200057 | 12 |
 | other | 6 |
 
-`isMapMarkerVisibleForTalkable` returns true only for actor class 1200057 in
-the recovered body; 1200053, 1200055, and other classes reach false.
+`isMapMarkerVisibleForTalkable` returns true for actor classes 1200053,
+1200055, and 1200057, and false for any other class. The canonical text shows
+this chain as empty branches. See
+[equality-chain rendering](unluac-equality-chain-rendering.md).
 `initForEvent` disables ground placement with `_setGroundOn(false)`.
 
 This is a direct actor-class mapping, but it covers only the generic mining

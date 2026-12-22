@@ -264,7 +264,8 @@ equivalence, persistence, or runtime playback behavior.
 ## Quest replay argument helper
 
 `QuestBaseClass.getCutSceneReplayData` (`main/f12` in the decoded chunk)
-resolves several argument values through the local player object. Instruction
+resolves several argument values through the local player object. The other codes
+are in [cutscene replay argument codes](cutscene-replay-argument-codes.md). Instruction
 indexes below are one-based within that prototype.
 
 | Input value | Instruction indexes | Client operation |
