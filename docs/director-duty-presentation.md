@@ -167,8 +167,12 @@ on its first parameter after `self` only when the second equals `noticeEvent`.
 (`director/instanceraid/instanceraidbaseclass.lua:99-106`). The override calls
 `_resetFade` unconditionally and does not close content widgets.
 
-No other director script defines `_onEventCancel`. What raises the callback was
-not traced.
+No other director script defines `_onEventCancel`.
+
+The native routes that raise the callback are in
+`xivl-decomp:docs/event/event-cancel-routes.md`. For a server ordered director
+event, s2c `0x0131` selector 4 or 5 raises it only while a delegated function
+is running. A warp of the local player can raise it on the same condition.
 
 ## Director classes without their own behavior
 
