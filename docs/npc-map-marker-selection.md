@@ -33,7 +33,8 @@ otherwise.
 `chara/npc/npcbaseclass_event.lua` defines
 `NpcBaseClass.isMapMarkerVisibleForTalkable`, which returns true (`:821-827`),
 and `NpcBaseClass.getMapMarkerTypeForTalkable`, which returns 6 (`:830-836`).
-Subclasses may override either. They are not enumerated here.
+Subclasses may override either. See
+[class overrides](npc-map-marker-overrides.md).
 
 `chara/npc/npcbaseclass_u.lua` binds `_isTalkable_inl(self, a)` with one
 declared parameter after `self` to `"self", "_isTalkable_cpp"` (`:64-71`).
@@ -48,9 +49,8 @@ natives".
 ## Evidence boundary
 
 This finding is local script selection. It does not establish when the
-client runs `judgeNameplate` for a given actor, which subclasses override
-the defaults, or how the marker number reaches a map. The native use of the
-stored number is in `xivl-decomp:docs/resource/minimap-marker-entries.md`,
+client runs `judgeNameplate` for a given actor, or how the marker number
+reaches a map. The native use of the stored number is in `xivl-decomp:docs/resource/minimap-marker-entries.md`,
 "Actor entries".
 
 ## Source identity
