@@ -12,6 +12,15 @@ unverified native or server behavior.
 - [Retail Lua resource coverage](retail-lua-coverage.md)
 - [Vendored client-structs input](../data/vendor/client-structs/README.md)
 
+## NPC and quest helpers
+
+- [NPC talk, menu and salute helpers](npc-talk-and-menu-helpers.md)
+- [NPC map-marker class overrides](npc-map-marker-overrides.md)
+- [Place-driven command slots](place-driven-command-slots.md)
+- [Quest completion history request](quest-completion-history-request.md)
+- [Cutscene replay argument codes](cutscene-replay-argument-codes.md)
+- [Equality-chain rendering in the corpus](unluac-equality-chain-rendering.md)
+
 ## Commands and character state
 
 - [Content command client route](content-command-client-route.md)
@@ -130,6 +139,8 @@ unverified native or server behavior.
 - [Marauder reward and barrel scene contracts](marauder-reward-scene-contracts.md)
 - [Runtime operand and producer boundaries](runtime-operand-boundaries.md)
 - [Content director and scene contracts](content-director-ui-contracts.md)
+- [Director duty presentation](director-duty-presentation.md)
+- [Content group party restriction](content-group-party-restriction.md)
 - [Content timing and operand authority](content-timing-value-evidence.md)
 - [Caravan reward guide contract](caravan-reward-client-contract.md)
 - [Caravan entry and question contracts](caravan-entry-client-contract.md)

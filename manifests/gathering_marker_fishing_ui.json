@@ -27,7 +27,7 @@
     "1200057": 12,
     "default": 6
   },
-  "miningPointVisibleActorClasses": [1200057],
+  "miningPointVisibleActorClasses": [1200053, 1200055, 1200057],
   "fishingInput": {
     "hpRange": [0, 100],
     "initialHp": 100,
