@@ -200,6 +200,8 @@ unverified native or server behavior.
 - [Cutscene replay and skip contract](cutscene-replay-skip-contract.md)
 - [Desktop widget mode around a cut scene](desktop-widget-cutscene-mode-contract.md)
 - [Cut scene caption script route](cutscene-caption-script-route.md)
+- [Cutscene message, choice and effect widget clips](cutscene-clip-callback-contracts.md)
+- [Shared quest, NPC and Director event helpers](quest-npc-presentation-helpers.md)
 - [Inn bed client hook](inn-bed-client-hook.md)
 - [Dungeon exit client contracts](dungeon-exit-client-contracts.md)
 - [Aetheryte list widget](aetheryte-list-widget-contract.md)
