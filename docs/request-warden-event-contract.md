@@ -306,8 +306,8 @@ temp `requestId` only in these guarded branches:
 
 | Article index | Guard | Returned five-value article tail |
 | --- | --- | --- |
-| 4 | `getUiStateOf(4) > 0` | `"smash", worldMaster, 50090, requestId, 8+state-1` |
-| 8 | `aimNpcBoss[index-4] > 0` | `"smash", worldMaster, 50090, requestId, 8+aimNpcBoss[index-4]-1` |
+| 1 to 4 | `getUiStateOf(index) > 0` | `"smash", worldMaster, 50090, requestId, 8+state-1` |
+| 5 to 8 | `aimNpcBoss[index-4] > 0` | `"smash", worldMaster, 50090, requestId, 8+aimNpcBoss[index-4]-1` |
 
 The getter calls are at one-based PCs 31/65, payload offsets `0x9EF/0xA77`.
 `GuildleveBaseClass.getArticleFullDataOnGuildleveInfo`,

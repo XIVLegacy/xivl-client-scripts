@@ -126,6 +126,12 @@ unverified native or server behavior.
 - [Actor potential, level-gap factor and party aggregate](actor-potential-and-level-gap.md)
 - [Skill level, rank cap, category and skill-point table](skill-rank-and-skill-point-contract.md)
 - [General parameter index map](general-parameter-index-map.md)
+- [Action slot use gate](action-slot-use-gate.md)
+- [Facing arc and body part helpers](facing-arc-and-part-helpers.md)
+- [Actor and content group property flag consumers](actor-property-flag-consumers.md)
+- [Standard craft command numbering](craft-standard-command-numbering.md)
+- [Production gift command lists](production-gift-command-lists.md)
+- [HarvestJudge message, range and turn calls](harvest-judge-message-and-range-calls.md)
 
 ## Quests and events
 
@@ -199,6 +205,9 @@ unverified native or server behavior.
 - [Foundation Day presentation and salutes](foundation-presentation-contract.md)
 - [Seasonal event actor contracts](seasonal-event-actor-contracts.md)
 - [Quest selector consumers](quest-selector-consumers.md)
+- [Guildleve history-offer bonus quote](guildleve-history-offer-bonus-quote.md)
+- [Guildleve reward panel contract](guildleve-reward-panel-contract.md)
+- [Guildleve objective rows by Director class](guildleve-objective-rows-by-director.md)
 
 ## Travel and world objects
 
@@ -308,6 +317,9 @@ unverified native or server behavior.
 - [Item repair eligibility](item-repair-eligibility-contract.md)
 - [Equip tribe codes and level gate](item-equip-tribe-level-gates.md)
 - [Materia fit, Install gates and fee](materia-meld-fit-and-fee.md)
+- [Item-use target, range and state gates](item-use-target-range-state-gates.md)
+- [Market ward item category and bazaar tax](market-ward-item-category-and-bazaar-tax.md)
+- [Item catalog ID predicates](item-catalog-id-class-predicates.md)
 
 ## Repository policy
 
