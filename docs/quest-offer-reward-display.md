@@ -36,6 +36,31 @@ The cited quest/reward fields have type `s32` in the original second headers.
 The base 52 entry uses the separate company-seal display branch at 717-747.
 It is an offered value, not evidence of receipt.
 
+## Reward types that share a branch
+
+Both reward widgets select a text key from the type in base+1. In
+`QuestDetailWidget`, `value` is column base+3 and `count` is column base+5.
+`QuestRewardWidget.setRewardData(self, questKey, A2, A3, ...)` takes `count`
+from column base+5+A3-1, and from base+5 when that cell is negative.
+
+| Type | `QuestDetailWidget` key and arguments | `QuestRewardWidget` key and arguments |
+| --- | --- | --- |
+| -2 | 5051, `count` | 5051, `count` |
+| -3, -8, -10, -14 | 5041, `value`, 1, `count` | 5041, `value`, 1, `count` |
+| -15 | 5041, company seal data, 1, `count` | 5041, company seal data, 1, `count` |
+| -12 | 5052, `count` | 5052, A2 |
+| -13 | 5054, `calcSkillPoint(questColumn51, count)` | 5052, A2 |
+| -16 | 5060, `calcSkillPoint` result, column base+11 | 5061, A2, column base+11 |
+| -4 | 5053, `value` | 5053, `value` |
+
+`QuestRewardWidget` also shows a bonus entry with text key 3189 for types -14
+and -15 when `isFestival()` is true and quest column 53 is between 1 and 126.
+The shared four-type chain is `QuestDetailWidget` PCs 96-106 and
+`QuestRewardWidget` PCs 124-134. The decompiled text does not show every
+member (see
+[equality-chain rendering](unluac-equality-chain-rendering.md)). A shared
+display branch does not establish that the types have the same grant meaning.
+
 ## Calculation and formatting boundary
 
 `Player.calcSkillPoint` (`chara/player/player_work.lua:675-689`) divides its
