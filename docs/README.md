@@ -242,6 +242,7 @@ unverified native or server behavior.
 - [Open-world key coffer contract](open-world-key-coffer-contract.md)
 - [Keyed treasure-box registration](keyed-treasure-box-registration.md)
 - [Weather director client contract](weather-director-client-contract.md)
+- [Aetheryte teleport and map inputs](aetheryte-teleport-client-inputs.md)
 
 ## Shops, items, and social UI
 
@@ -333,6 +334,8 @@ unverified native or server behavior.
 - [Item quality, spiritbond and materia in item totals](item-quality-spiritbond-materia-totals.md)
 - [Weapon and armor stat accessors](weapon-and-armor-stat-accessors.md)
 - [NPC shop transaction contract](npc-shop-transaction-contract.md)
+- [Recipe data sources and material checks](craft-recipe-material-checks.md)
+- [Inventory operation command gates](inventory-operation-command-gates.md)
 
 ## Repository policy
 
