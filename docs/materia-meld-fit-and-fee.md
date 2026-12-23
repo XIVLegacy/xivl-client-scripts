@@ -144,6 +144,10 @@ disabled there when the supplied rate is `0`.
 (`item/itembaseclass_common.lua:4253-4288`, prototype `0.178`). It returns `0`
 for non-equipment. The band is `floor((L - 1) / 10)`.
 
+`L` is `getItemLevel()`, which returns item-data column `47`
+(`item/itembaseclass_common.lua:1043-1051`, prototype `0.62`). The five amounts
+are literals in the method, not sheet values.
+
 | Equipment item level | Amount |
 |---|---:|
 | 10 and below | 100 |
