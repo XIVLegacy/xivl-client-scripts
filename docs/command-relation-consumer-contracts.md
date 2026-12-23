@@ -69,7 +69,8 @@ The three methods contain no object-field writer or collision/reset request.
 Their local argument replacement does not establish a placed target,
 activation, cancellation, defeat/wipe/retry/exit operation or restoration.
 
-The relation categories remain unnamed here. Static class/row selection does
+[Command target-control modes](command-target-control-modes.md) assigns the
+three relation positions. Static class/row selection does
 not establish invocation on a retail actor or membership in Ifrit, Garuda,
 Thornmarch, original/repeatable/Hard Rivenroad or a dungeon variant.
 Packed playback selectors, model-qualified
