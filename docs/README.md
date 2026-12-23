@@ -147,6 +147,7 @@ unverified native or server behavior.
 - [Command and NPC event operands](event-command-operands.md)
 - [Actor and Director initializer operands](actor-director-initializer-operands.md)
 - [Quest text and menu operands](quest-text-and-menu-operands.md)
+- [Path companion text operands](path-companion-text-operands.md)
 - [Local guildleve dialogue producer boundary](passivegl-dialogue-producer.md)
 - [Materia conversion objective and result boundary](materia-conversion-objective-contract.md)
 - [Ingram and Morys private-scene contracts](ingram-morys-private-scene-contracts.md)
