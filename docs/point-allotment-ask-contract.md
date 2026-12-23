@@ -39,6 +39,9 @@ INFERRED. `askEventModeWidgetYield` passes the eight values after the literal
 cap and the rest the points already spent. `getAskResult` supplies the
 answers `operateUI` reads after its first two.
 
+A retail exchange with these arguments and reply is recorded in
+[allotment and reset path](bonus-point-assign-widget-contract.md#allotment-and-reset-path).
+
 ## WidgetBaseClass Boolean read
 
 `WidgetBaseClass.getEnable(control)` returns
