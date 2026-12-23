@@ -2,10 +2,13 @@
 
 This page records the bounded local behavior recovered from the normal
 `BonusPointAssignWidget` resource. It covers the root setup,
-all 26 direct methods, and their own dynamic helper calls. It excludes the
-same-named Ask resource, `BonusPointReductionWidget`, `WidgetBaseClass`,
-callers, native bodies, other resources, runtime behavior, and service or wire
-effects.
+all 26 direct methods, and their own dynamic helper calls. The method ledger and
+call matrix exclude the same-named Ask resource, `BonusPointReductionWidget`,
+`WidgetBaseClass`, callers, native bodies, other resources, runtime behavior,
+and service or wire effects.
+[Allotment and reset path](#allotment-and-reset-path) covers what leaves these
+widgets, the reduction widget, the command that allots points and the reset
+item.
 
 ## Evidence and authentication
 
@@ -217,10 +220,105 @@ after its conditional chain, but each ordinary failed equality jump reaches
 the one-true return; the focused original-word fixtures exercise the false
 all-equal and true mismatch vectors.
 
+## Allotment and reset path
+
+Prototype numbers and instruction positions are zero-based and read from the
+decoded Lua 5.1 instruction words. Sources are identified in
+[scripts.json](../manifests/scripts.json).
+
+| Script | Decoded chunk SHA-256 |
+| --- | --- |
+| `widget/bonuspointreductionwidget` | `929dc0d5a9ee6be4e7c38d2bb061b946e0ce665a689c4270c9fa4172c0c58b30` |
+| `widget/desktopwidget_connector` | `685a0a6dda2d4ae6fe06a9c684e57efd7e819938e145cb1a4a65df56555bd621` |
+
+### Widget values are not sent
+
+`DesktopWidget.executePlayerBonusPointAssign` (`root/proto429`, 16 words)
+declares one parameter, `self`, and no varargs. The sixteen values that
+`Button_Complete` passes in either widget are discarded.
+
+The method calls `self:getReadyCommand(11)`. When that is not nil it calls
+`executePlayerCommand(command, nil, nil, nil, nil, player)` and returns its
+result, otherwise false. `DesktopWidget.getReadyCommandIndex` (`root/proto246`)
+maps command 12005 to ready index 11. Command 12005 is Attribute Points,
+`/Command/Game/BonusPointCommand`
+(`xivl-client-data:derived/command_battle_params.csv`, row 12005).
+
+The same method serves the `ShortCutBonusMenu` shortcut and calls in
+`MainMenuWidget` and `ConsoleIconTrayWidget`. No decoded script names the
+non-Ask `BonusPointAssignWidget` in order to open it.
+`BonusPointCommand` opens the
+[Ask resource](point-allotment-ask-contract.md) instead.
+
+### Retake test, Shake and the reduction widget
+
+`CharaBaseClass.isPassedBonusPointRetakeTime` (`root/proto50`) is
+`return true`. It reads no work field, clock, duration or server value
+([bonus point methods](progression-parameter-getters.md#bonus-point-methods)).
+The `Button_Shake` disable in the assign widget and the `Button_Complete`
+disable in the reduction widget therefore do not run with this body.
+
+`Button_Shake` only opens `BonusPointReductionWidget` as a child widget. It
+starts no command and sends nothing.
+
+`BonusPointReductionWidget` (canonical source 25,761 bytes, 833 lines) has four
+methods. `init` loads the reduce values from
+`getRetakeBonusPointAtPhysicalParameter`. `updateWindow` displays each current
+value less its reduce value. `processUICommandOperate` handles two controls.
+`Button_Cancel` closes the widget. `Button_Complete` passes the twelve
+differences and four zeros to `executePlayerBonusPointAssign`, then closes the
+widget. It passes no selector. It has no control that changes a reduce value.
+
+### Retail assignment exchange
+
+The `add_str.pcapng` samples in
+`xivl-captures:derived/payload_samples.json` hold one Attribute Points use.
+String bytes in these samples are zero. Offsets are into each sample's `bytes`.
+
+| Sample | Content |
+| --- | --- |
+| Client `0x012D` | Command owner `0xA0F02EE5` (12005). Parameters at `0x041` are four nils, the player actor and four nils. |
+| Server `0x0130` | A reference to `0xA0F02EE5` at `0x059`, a string tag at `0x05E` with ten bytes, then integers 26, 13, 12, 0, 13, 0, 0, 0 from `0x069`. |
+| Client `0x012E` | True at `0x021`, then integers 13, 0, 13, 0, 0, 0. |
+
+INFERRED. The string is `operateUI`. `PlayerBaseClass.delegateCommand` supplies
+the player as its first argument, so 26 is the point total, 13 the per-attribute
+cap, and 12, 0, 13, 0, 0, 0 the points already spent on STR, VIT, DEX, INT, MND
+and PIE. One point was left, and the reply raises STR from 12 to 13. The reply
+carries new totals, not increments.
+
+The client scripts receive the total and the cap as arguments and compute
+neither. `getParameterMaxFromBonusPoint` returns 0 in the decoded scripts. The
+level 31 row of
+`xivl-captures:studies/elemen-level-exp/derived/level-growth.csv`, a wiki-tier
+table, lists 26 points and a cap of 13.
+
+On `Button_Cancel` the Ask result is false while the six `AddBonus` values are
+still returned, so `operateUI` returns totals that include unconfirmed points.
+
+### The Keeper's Hymn
+
+Item 3020410 is The Keeper's Hymn, class `Normal/CmnGoodStatusItem`
+(`xivl-client-data:docs/inventory-cross-check.md`).
+`xivl-captures:studies/lodestone-manual/derived/evidence-map.md` records the
+manual naming it as the way to undo attribute points.
+
+Neither bonus point widget, the Ask widget nor `BonusPointCommand` names the
+item. No decoded script removes it. The script references are:
+
+| Script | Use |
+| --- | --- |
+| `item/normal/cmngoodstatusitem` | `canUseForRelation` returns `true, false, false` for it. |
+| `widget/desktopwidget_itemdetail` | Selects a format string for item detail text. |
+| `chara/npc/populace/shop/populaceguildshop` | Menu choice 3 requires one in package 1 and returns selector 3 after two acceptances ([guild shop menu](npc-shop-transaction-contract.md#guild-shop-menu)). |
+
+The scripts do not show what the server does with selector 3 or with a use of
+the item.
+
 ## Boundaries and fixture receipt
 
-The source and decoded words establish local declaration attempts, reads,
-Lua work assignment attempts, helper calls, UI requests, branch order, fixed call widths, open
+For the assign widget methods, the source and decoded words establish local
+declaration attempts, reads, Lua work assignment attempts, helper calls, UI requests, branch order, fixed call widths, open
 returns, and the four zero padding arguments. They do not establish native
 storage, actual UI rendering, focus, allocation lifetime, authoritative stat
 mutation, reset eligibility, caller construction, historical invocation,
