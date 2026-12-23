@@ -26,6 +26,7 @@ unverified native or server behavior.
 
 - [Content command client route](content-command-client-route.md)
 - [Action bar placement gate](action-bar-placement.md)
+- [Net status change callbacks](net-status-change-callbacks.md)
 - [Command relation result consumers](command-relation-consumer-contracts.md)
 - [Caravan chocobo command client contract](caravan-chocobo-command-contract.md)
 - [Equip point coverage contract](equip-point-coverage-contract.md)
