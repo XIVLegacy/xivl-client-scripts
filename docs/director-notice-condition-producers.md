@@ -1,9 +1,8 @@
 # Director notice condition producers
 
 No client producer is known for the director condition names `noticeRequest`,
-`reqForChild` or `raidNoticeEvent`. On the statically traced route, the client
-sends a director Notice `EventStart` in answer to a server Kick that names the
-condition.
+`reqForChild` or `raidNoticeEvent`. The statically traced route to a director
+Notice `EventStart` begins with a server Kick that names the condition.
 
 ## Name searches
 
@@ -50,10 +49,10 @@ the unchecked use of a missing condition.
 
 ## Server consequence
 
-Registering one of the three names stores a condition. These searches give no
-client action that sends it unprompted. If a server kicks a registered name,
-the client echoes that name in `EventStart`, and the server ends that event as
-for any other Notice. Every name the server kicks needs a registration.
+Neither the name searches nor the traced route shows a client action that sends
+one of these names without a Kick. An `EventStart` built on that route carries
+the registered condition name. A kicked name needs a matching registration,
+because the traced apply reads a missing condition without a check.
 
 ## Not established
 

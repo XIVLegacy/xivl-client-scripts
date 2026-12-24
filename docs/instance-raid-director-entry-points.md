@@ -47,9 +47,10 @@ It assigns only `countdownStatus=0`, `clearFlag=false` and `initFlag=false`.
 5. Call `openInformationWidget()` only when `clearFlag` is exactly `false`.
 6. Set `initFlag=true`.
 
-The five arguments are therefore the whole restore. The method needs no work
-value from an earlier sync, and it does not call `processStartEvent`, play a
-cutscene or show a start effect. Until `startEvent` or `reloginEvent` sets
+The five arguments are therefore the whole base restore. The base method needs
+no work value from an earlier sync, and it does not call `processStartEvent`,
+play a cutscene or show a start effect. They do not carry Hamlet's HUD work
+values, which that director takes from its data packets. Until `startEvent` or `reloginEvent` sets
 `initFlag`, the director ignores its data packets.
 
 The countdown status stored on relogin suppresses the threshold already
@@ -59,11 +60,11 @@ passed. The next notice is the next threshold crossed.
 
 `failedEvent(failure)` indexes a four-row list.
 
-| `failure` | `worldMaster` row | Row text | Failure effect | Wait before fade |
+| `failure` | `worldMaster` row | Row says | Failure effect | Wait before fade |
 | ---: | ---: | --- | --- | --- |
 | 1 | 52065 | Now leaving the duty | No | No fade |
 | 2 | 52054 | Party is defeated | When `eventType ~= 0` | 3 seconds |
-| 3 | 52010 | Time limit reached | When `eventType ~= 0` | 1 second |
+| 3 | 52010 | Party can no longer remain, teleport starting | When `eventType ~= 0` | 1 second |
 | 4 | 52093 | Objectives failed | When `eventType ~= 0` | 1 second |
 
 Every value runs these steps first: set `countdownStatus=0`, wait in half

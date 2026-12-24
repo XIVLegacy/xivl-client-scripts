@@ -13,8 +13,8 @@ the class.
 | `eventTalkStep0_1` | `player` | Same talk turn, then row 21. |
 | `eventTalkStep0_2` | `player, mode` | Same talk turn, then the note handover when `mode == 1`, else a refusal. |
 
-`eventTalkStep0` compares `mode` with `<`, so it must be a number on the rumor
-route. `initForEvent` loads text set 3325, `populaceNMReward`. No method reads
+Rumor position 1 compares `mode` with `<`, so it must be a number there.
+`initForEvent` loads text set 3325, `populaceNMReward`. No method reads
 a work field.
 
 No client script calls `eventTalkStep0_1` or `eventTalkStep0_2`, and

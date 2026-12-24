@@ -31,7 +31,7 @@ Both take one argument after self that no instruction reads.
 
 `WorldMaster.ask` returns nil for widget result -3, so that case returns no
 value too. Neither method calls a character scheduler, writes a work field or
-starts an animation. The only wait is the one inside the question widget.
+starts an animation, and neither calls `_wait`.
 
 | Row | Text | Used by |
 | ---: | --- | --- |
@@ -41,9 +41,9 @@ starts an animation. The only wait is the one inside the question widget.
 | 6 | Leave the ferry docks? | `eventOut` prompt |
 | 7, 8 | Yes, No | `eventOut` options |
 
-The class requests neither row 5, which reports entry to the docks, nor row 9,
-which explains that logout, Teleport and Return remove the passenger from the
-sailing list.
+The class requests neither row 5, which explains how to leave the docks, nor
+row 9, which explains that logout, Teleport and Return remove the passenger
+from the sailing list.
 
 ## Invocation
 
