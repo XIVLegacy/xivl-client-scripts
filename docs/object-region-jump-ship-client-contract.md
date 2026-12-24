@@ -1,15 +1,19 @@
 # Region-jump and ship object client contracts
 
 `ObjectRegionJump` and `ObjectShip` both derive from `NpcBaseClass`. Their talk
-methods are empty. Neither script asks a question, shows text, opens a widget
-or returns a value that could authorize a warp.
+methods make no calls. Neither script asks a question, shows text, opens a
+widget or returns a value that could authorize a warp.
 
 | Class | Method | Declared arguments after the receiver | Behavior |
 | --- | --- | --- | --- |
 | `ObjectRegionJump` | `initForEvent` | none | No calls. |
-| `ObjectRegionJump` | `eventTalkStep0` | none | No calls and no values. |
+| `ObjectRegionJump` | `eventTalkStep0` | none | No calls. Returns one nil value. |
 | `ObjectShip` | `initForEvent` | none | Described below. |
 | `ObjectShip` | `defTalk` | one, unused | No calls and no values. |
+
+`eventTalkStep0` starts with `RETURN A=1 B=2` at offset `0x12A` of the decoded
+chunk, which returns the single unassigned register R1. `ObjectShip.defTalk`
+holds only `RETURN A=0 B=1`.
 
 ## Ship initialization
 

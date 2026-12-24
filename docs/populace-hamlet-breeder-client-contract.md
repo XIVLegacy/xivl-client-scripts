@@ -3,7 +3,7 @@
 `PopulaceHamletBreeder` derives from `NpcBaseClass` and overrides
 `initForEvent`, `defTalk`, `xmas`, `select`, `wantTrade`, `wantTradeRenewal`
 and `goTrade`. Only the two talk methods do anything visible. The four
-selection and trade methods have empty bodies and return no values.
+selection and trade methods make no calls and return one nil value each.
 
 ## Initialization
 
@@ -42,9 +42,14 @@ call.
 ## Selection and trade methods
 
 `select`, `wantTrade`, `wantTradeRenewal` and `goTrade` each declare one
-argument after the receiver. They make no calls. The script therefore names no
-item ID, price, count, menu code or confirmation value for any of them, and no
-return value of theirs can authorize a transaction.
+argument after the receiver. They make no calls and ignore the argument. The
+script therefore names no item ID, price, count, menu code or confirmation
+value for any of them. The nil they return cannot authorize a transaction.
+
+Each body starts with `RETURN A=2 B=2`, which returns the single unassigned
+register R2. The decompiled text shows the same as a return of an unset local.
+The instructions are at offsets `0x7DD`, `0x80D`, `0x83D` and `0x86D` of the
+decoded chunk, in the order the methods are named above.
 
 A search of the decoded corpus found no other script that names the class,
 `wantTrade`, `wantTradeRenewal` or `goTrade`.
