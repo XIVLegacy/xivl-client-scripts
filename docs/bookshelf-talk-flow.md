@@ -79,14 +79,15 @@ offer a list of trophy ids:
 
 Ids for which `player:_isAchievedTrophy(id)` is true are flagged off and one
 extra always-on entry follows the list. If any id is unachieved, the menu is
-shown and a chosen id (not nil and not the extra entry) is passed to
-`player:_achieveTrophy(id)`, followed by row 77. Otherwise row 45 is shown.
+shown. A result other than nil or the extra entry is converted to an id and
+passed to `player:_achieveTrophy(id)`, followed by row 77. If no id is
+unachieved, row 45 is shown.
 The trophy natives and their server effect are not established here.
 
 ## Close behavior
 
-The method makes no server request on the two reachable branches and returns
-no value. How the event turn is closed is outside this script.
+The two reachable branches call only the message and menu helpers. The method
+returns no value. How the event turn is closed is outside this script.
 
 ## Source identity
 

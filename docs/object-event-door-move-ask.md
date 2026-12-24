@@ -19,8 +19,9 @@ this class asks the same question with the same two answers.
 
 ## Call
 
-The method body (`objecteventdoor.lua:23-36`) is
-`return self:askExtendWidget(self, 1, 2, 1, 1)`.
+The method (`objecteventdoor.lua:23-36`) makes one `askExtendWidget` call with
+the actor as text provider, base row 1, answer count 2, mode 1 and default
+answer 1.
 
 `NpcBaseClass.askExtendWidget` (`npcbaseclass_event.lua:418-493`) builds
 answer rows 2 and 3 from base row 1 and count 2. Mode 1 selects no paging and

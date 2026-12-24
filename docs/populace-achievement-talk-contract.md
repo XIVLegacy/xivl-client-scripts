@@ -54,7 +54,7 @@ operand is nil.
 
 ## eventUnlock
 
-`eventUnlock` (`:73-761`) shows the class lines, then
+For each listed class, `eventUnlock` (`:73-761`) shows the class lines, then
 `worldMaster:say(self, 8, category)`, `worldMaster:say(self, 9, self)` and
 `worldMaster:say(self, 10)`. Row 8 announces that an achievement category is
 unlocked and resolves a row of `xtx/achievement` from `category`. Rows 9 and
@@ -75,8 +75,8 @@ unlocked and resolves a row of `xtx/achievement` from `category`. Rows 9 and
 | 1500280 to 1500282 | salute, 161 to 165 |
 | 1500283 | 107 to 110 |
 
-Row 162 takes the company number as its operand. Another id gets rows 8 to 10
-only.
+Row 162 takes the company number as its operand. Rows 8 to 10 belong to each
+listed class, so another id gets the turn and no line.
 
 ## eventReward
 

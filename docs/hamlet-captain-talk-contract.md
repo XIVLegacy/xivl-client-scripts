@@ -2,8 +2,8 @@
 
 `PopulaceHamletCaptain` holds the dialogue of the three hamlet captains: a
 mid-battle discharge offer, two post-battle lines, a reward line and an exit
-question. The sheet rows named in the calls are generic numbers that each
-captain's selector remaps to its own rows.
+question. The rows passed to `sayText` are generic numbers that each captain's
+selector remaps to its own rows.
 
 ## Setup
 
