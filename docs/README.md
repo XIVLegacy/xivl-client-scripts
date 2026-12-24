@@ -21,6 +21,8 @@ unverified native or server behavior.
 - [Quest completion history request](quest-completion-history-request.md)
 - [Cutscene replay argument codes](cutscene-replay-argument-codes.md)
 - [Equality-chain rendering in the corpus](unluac-equality-chain-rendering.md)
+- [Populace achievement talk arms](populace-achievement-talk-contract.md)
+- [Hamlet captain talk methods](hamlet-captain-talk-contract.md)
 
 ## Commands and character state
 
@@ -225,6 +227,8 @@ unverified native or server behavior.
 
 ## Travel and world objects
 
+- [Object event door move question](object-event-door-move-ask.md)
+- [Bookshelf talk flow](bookshelf-talk-flow.md)
 - [Chocobo mount script contracts](chocobo-mount-script-contracts.md)
 - [Personal chocobo lender client contract](chocobo-lender-client-contract.md)
 - [Mount damage evidence](retail-mount-damage-finding.md)
