@@ -563,7 +563,9 @@ its supplied display value and exact return arity are owned by the
 and notifies world-master row 52021 with content ID. `failedEvent` closes
 the widget and selects a notification from rows 52065, 52054, 52010, and
 52093 by its failure argument; non-first failure paths include fade and
-effect calls.
+effect calls. The
+[entry-point page](instance-raid-director-entry-points.md) maps each argument
+to its row.
 
 ### Instance-raid data-packet callback
 
