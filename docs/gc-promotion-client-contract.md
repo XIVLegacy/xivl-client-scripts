@@ -10,6 +10,8 @@ The static rank rows and positional names are exported in
 `xivl-client-data:docs/gc-rank.md`. The officer and status widget supply the
 specific consumers below. The wider company event paths are documented in
 [Job and Grand Company event contracts](job-grand-company-event-contracts.md).
+The officer's [talk and category methods](gc-officer-talk-arms.md) sit outside
+the promotion chain.
 
 ## Officer methods and dialogue
 
