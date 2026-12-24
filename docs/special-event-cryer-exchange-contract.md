@@ -36,7 +36,7 @@ numeric 0. Each listed class runs its scheduler, waits 1 and says one row.
 | 1001623 | 84094976 | 13 | 17 |
 | 1001627 | 84099072 | 14 | 18 |
 
-Rows 11 to 14 invite the listener to enlist. Rows 16 to 18 praise the
+Rows 11, 13 and 14 invite the listener to enlist. Rows 16 to 18 praise the
 listener's service. Any other actor class says nothing.
 
 `eventTalkNotGCmenber` runs scheduler 353959936 and says row 25, 39 or 51 for
@@ -46,8 +46,12 @@ company 1, 2 or 3. These rows point listeners to the company or its cause.
 
 For company 1, 2 or 3, `eventTalkCrystalExchange` calls
 `doSalute(company, 23)`, waits 1, says the first row, runs scheduler 353959936
-and says the second row. It then opens a menu only when `offer` equals
-numeric 1. Any other `offer` returns 0.
+and says the second row. Any other `company` skips these steps.
+
+The method then opens a menu only when `offer` equals numeric 1, whatever the
+`company` value. Any other `offer` returns 0. With another `company` value,
+both asks still run without an offer row and a confirmed choice still returns
+1 or 2.
 
 | Company | Opening rows | Offer row | Overflow row | Thanks row |
 | --- | --- | ---: | ---: | ---: |
