@@ -159,6 +159,7 @@ unverified native or server behavior.
 - [Content timing and operand authority](content-timing-value-evidence.md)
 - [Caravan reward guide contract](caravan-reward-client-contract.md)
 - [Caravan entry and question contracts](caravan-entry-client-contract.md)
+- [Caravan adviser menu contract](caravan-adviser-menu-contract.md)
 - [Guildleve journal lifecycle](guildleve-journal-lifecycle.md)
 - [Guildleve history window contract](guildleve-history-window-contract.md)
 - [Journal confirmation widget interactions](journal-confirm-widget-contract.md)
@@ -213,6 +214,7 @@ unverified native or server behavior.
 - [Little Ladies' Day JIJO menus](little-ladies-jijo-contract.md)
 - [Foundation Day presentation and salutes](foundation-presentation-contract.md)
 - [Seasonal event actor contracts](seasonal-event-actor-contracts.md)
+- [Special event cryer crystal exchange](special-event-cryer-exchange-contract.md)
 - [Quest selector consumers](quest-selector-consumers.md)
 - [Guildleve history-offer bonus quote](guildleve-history-offer-bonus-quote.md)
 - [Guildleve reward panel contract](guildleve-reward-panel-contract.md)
@@ -336,6 +338,7 @@ unverified native or server behavior.
 - [Item quality, spiritbond and materia in item totals](item-quality-spiritbond-materia-totals.md)
 - [Weapon and armor stat accessors](weapon-and-armor-stat-accessors.md)
 - [NPC shop transaction contract](npc-shop-transaction-contract.md)
+- [Black marketeer item trade and payment menu](black-marketeer-coin-menu-contract.md)
 - [Recipe data sources and material checks](craft-recipe-material-checks.md)
 - [Inventory operation command gates](inventory-operation-command-gates.md)
 
