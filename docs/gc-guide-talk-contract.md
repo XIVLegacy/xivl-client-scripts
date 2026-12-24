@@ -27,8 +27,9 @@ The first four methods read the player's linear rank and make no use of it.
 ## Member menu arguments
 
 `a2` is the actor that salutes and gestures. The method calls
-`a2.doSalute(townNumber, 33)` and runs `a2._runCharaScheduler` for each choice.
-When the
+`a2.doSalute(townNumber, 33)` once before the opening row. It runs
+`a2._runCharaScheduler` for first menu results 1 and 2 and second menu results
+1 to 4. When the
 [salute helper](npc-talk-and-menu-helpers.md#grand-company-salute-and-rank-test)
 returns 0, `a2` runs scheduler 354041856 instead. `a1` is not read.
 
@@ -68,9 +69,11 @@ is not established here.
 
 ## Not established
 
-- No client caller was found. A byte search of the decoded payloads of all
-  2671 LPB resources under `client/script/` finds `eventTalkComMember` and
-  `eventTalkProvisional` only in this script.
+- No script calls these methods on this class. A byte search of the decoded
+  payloads of all 2671 LPB resources under `client/script/` finds
+  `eventTalkComMember` and `eventTalkProvisional` only in this script. Other
+  method names here are shared with other classes. The `eventTalkStepBreak`
+  calls in two other scripts are on their own receivers.
 - Which players receive each method, and what supplies `a3`, are unknown.
   Method names are not proof.
 - Whether rows 3, 30 and 46 consume the format value, the menu labels and live

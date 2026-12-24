@@ -40,15 +40,17 @@ The method has a branch for result 2, but its own `false` restriction means the
 helper does not offer original slot 2 on a normal completion.
 
 The division menu is `worldMaster.askMultipleTextMacro(M, M, d, base, 7, 1,
-true, true, true, true, false, false, true, 0, 0, 0, 0, 0, 0, 0)`. `d` is 1,
-or `work.rankDiv` when that is not 0. The
+true, true, true, true, false, false, true, 0, 0, 0, 0, 0, 0, 0)`. When the
+method is entered with `work.rankDiv` not 0, `d` is that value. Result 1 from
+the first menu sets `d` to 1, even when `work.rankDiv` is still set. The
 [original request](multiple-text-macro-request.md#original-arguments-and-preparation)
 builds rows `base + 1` through `base + 7` and can translate to positions 1, 2,
 3, 4 and 7.
 
 - A result above 0 and below 7 is stored in `work.rankDiv` and the method
   returns 1.
-- Position 7, nil or any other result returns to the first menu.
+- Position 7, nil or any other result returns to the first menu and leaves
+  `work.rankDiv` unchanged.
 
 While `work.rankDiv` is not 0, a later call starts at the division menu. The
 talk methods below, except `eventTalkStepCantUse`, set it back to 0.
@@ -77,12 +79,11 @@ All four start a talk turn with mode 2 on the local player and use scheduler
 
 | Method | Rows for company 1 / 2 / 3 | Result |
 | --- | --- | --- |
-| `eventGuideChocoboWhistle()` | upper: 59, 60 / 61, 62 / 63, 64. Otherwise: 110, 111 / 85, 86 / 75, 76 | 0 |
+| `eventGuideChocoboWhistle(a1)`, `a1` unread | upper: 59, 60 / 61, 62 / 63, 64. Otherwise: 110, 111 / 85, 86 / 75, 76 | 0 |
 | `eventGuideTownTransport(a1)` | upper: 88, 103 / 89, 104 / 90, 91. Otherwise: 112, 113 / 114, 115 / 116, 117 | 0 |
 | `eventAskChocoboCustomize(a1, a2)` | 92, 93 / 97, 98 / 100, 101, then the choice below | 1 or 0 |
 | `eventChocoboCustomize()` | 105 / 99 / 102 | 0 |
 
-`eventGuideChocoboWhistle` declares one parameter and does not read it.
 `eventGuideTownTransport` passes `a1` as a format value to its first row.
 `eventAskChocoboCustomize` passes `a1` as a format value to its first row, then
 calls:
@@ -95,13 +96,15 @@ worldMaster.askMultipleTextMacro(M, M, 3, 94, 2, 1, true, true,
 The two rows are 95 and 96. The method returns 1 exactly when the result is 1,
 and 0 for everything else including nil.
 
-No method here takes or returns a chocobo appearance. The only choice result
-is the 1 or 0 above, and `eventChocoboCustomize` has no menu.
+No method here returns a chocobo appearance. The only choice result is the 1
+or 0 above, and `eventChocoboCustomize` has no menu. What the arguments `a1`
+and `a2` identify is not established.
 
 ## Talk methods
 
 Each uses talk mode 2 and scheduler 353959936, except that
-`eventTalkJoined` salutes with `doSalute(townNumber, 25)` and waits for it.
+`eventTalkJoined` salutes with `doSalute(townNumber, 25)` and waits for it
+when the returned id is not 0.
 All return 0. Where two rows are shown as `x or y`, `x` is the upper row.
 
 | Method | Company 1 | Company 2 | Company 3 |

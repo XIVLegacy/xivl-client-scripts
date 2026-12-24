@@ -1,7 +1,7 @@
 # Grand Company officer talk and category methods
 
 `PopulaceCompanyOfficer` has two presentations around a rank category change,
-one for an unfinished quest, and several one-line talk arms. None of them
+one for an unfinished quest, and several short talk arms. None of them
 chooses a rank, returns an approval or calls the
 [promotion chain](gc-promotion-client-contract.md#officer-methods-and-dialogue).
 The client scripts do not say when a server should call any of them.
@@ -73,11 +73,12 @@ reads the local player's rank.
 
 ## Not established
 
-- No caller of these methods is in the client corpus. A byte search of the
-  decoded payloads of all 2671 LPB resources under `client/script/` finds the
-  four names `eventRankCategoryUpBefore`, `eventRankCategoryUpAfter`,
+- No script calls these methods on this class. A byte search of the decoded
+  payloads of all 2671 LPB resources under `client/script/` finds the four
+  names `eventRankCategoryUpBefore`, `eventRankCategoryUpAfter`,
   `eventTalkQuestUncomplete` and `eventTalkWelcomeQuest` only in the officer
-  script.
+  script. Some other names here are shared with other classes. The
+  `eventTalkStepBreak` calls in two other scripts are on their own receivers.
 - The server event, order and eligibility conditions for each method are
   unknown. Method names are not proof of a condition.
 - Text content, gesture appearance and live presentation were not examined.
