@@ -79,8 +79,8 @@ The command ids come from the named `DesktopWidget` helper.
 | 219 | `/marking` | `executePlayerTargetMarking`, which reaches `executePlayerPartyTarget` |
 | 240 | `/check` | `executePlayerCheck`, which opens a main menu widget for another player |
 | 241 | `/sit` | `executePlayerSit`, which uses command 24312 |
-| 296 | `/display` | `executePlayerCommand(12013, ...)` |
-| 321 | `/actionqueue` | `executePlayerCommand(12016, 0)`, `(12016, 1)` or `(12016, 2)` |
+| 296 | `/display` | `executePlayerCommand(12013, part, hidden)`, see [Display and queue operands](#display-and-queue-operands) |
+| 321 | `/actionqueue` | `executePlayerCommand(12016, 0)`, `(12016, 1)` or `(12016, 2)`, see [Display and queue operands](#display-and-queue-operands) |
 | 322 | `/random` | `getSystemCommand(24242)`, then `command` |
 | 328 | `/job` | `executePlayerJobChange`, which executes command 12017 |
 | 330 | `/equiplinkshell` | `executePlayerSetCurrentLinkshell`, which uses command 24236 |
@@ -104,6 +104,24 @@ and clears the actor otherwise. Thus `<t>` with no live main target also
 refuses before slot lookup. A nonnil actor reaches the command's later slot
 and execution checks. This establishes neither native target delivery nor
 server acceptance, and does not cover other target selectors.
+
+### Display and queue operands
+
+STATIC. Key 296 classifies its first word through `getSubCommandID` and its
+second through `getSwitchFlag`. It sends command 12013 only when the switch
+helper returns true and a nonnil flag. A missing or unknown second word sends
+nothing.
+
+| First word result | Part operand | True flag | False flag |
+| --- | ---: | ---: | ---: |
+| 29, `head` | 1 | 0 | 1 |
+| 19, `main` | 2 | 0 | 1 |
+
+Key 321 sends command 12016 with one operand. It is 0 with no word, 2 for
+normalized sub-command 1 (`on`) and 1 for normalized sub-command 3 (`off`).
+
+These are client operands. They do not establish what a retail server did with
+either command.
 
 ### Away command handoff
 
