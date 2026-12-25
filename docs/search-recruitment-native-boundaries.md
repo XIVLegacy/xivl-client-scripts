@@ -1283,9 +1283,11 @@ byte to 1 and checked byte to 0, restores `@11006` and clears the marker.
 
 The selected assets and executable identity are those pinned above. Original
 instruction operands, loop bounds and the Class catalog corroborate this
-sequence. Header activation, expand gestures, other tree modes, arbitrary
-teardown without the normal save, concurrent selectors, physical routing
-and original runtime behavior remain outside this leaf combination contract.
+sequence. Header activation, expand gestures, arbitrary teardown without the
+normal save, concurrent selectors, physical routing and original runtime
+behavior remain outside this leaf combination contract. The
+[tree check modes](https://github.com/XIVLegacy/xivl-decomp/blob/main/docs/script/form-operators.md#tree-check-modes)
+own modes 1 and 2 (`0x008738EA..0x00873A65`).
 
 ### Search result maker identity
 
@@ -1780,9 +1782,12 @@ class and status 4 distinguish the no-write Text branches from invented
 fallback strings. This is a derived fixture, not historical result traffic.
 Ghidra leads were checked with LLVM disassembly and section-mapped PE reads.
 The selected form's carrier/decoded hashes and cipher round trip were checked
-independently. Later retained-profile refresh, location, comments, job/level
-presentation, Tell, Invite and original runtime remain UNKNOWN here. No
-original client ran.
+independently. The constructor's
+[location and class-row writes](https://github.com/XIVLegacy/xivl-decomp/blob/main/docs/script/form-operators.md#pcinformationwidget)
+(`0x008D93B4..0x008D9521`, `0x008D9790..0x008D99C7`) and its
+[comment write](#raw-profile-detail-and-contiguous-comment-cursor) are traced
+separately. Later retained-profile refresh, Tell, Invite and original runtime
+remain UNKNOWN here. No original client ran.
 
 ### Ordinary Search row publication
 
