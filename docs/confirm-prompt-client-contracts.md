@@ -238,8 +238,49 @@ command names to one arm at PCs 524-532. That arm gets static widget 15, calls
 `setFocusable(true)` on it and then calls `changeFocusedWidget` with it. The
 installed default bindings of the two commands are recorded in
 `xivl-client-data:docs/movement-binding-rows.md`, "Console tray command
-rows". Focus traversal inside the tray, its first anchor and the return of
-focus were not traced.
+rows". Focus traversal inside the tray and its first anchor were not traced.
+
+### Leaving the console tray
+
+STATIC for the script calls. The tray's `root/proto0` calls
+`setCancelCondition` with no control name (PCs 135-136). `WidgetBaseClass`
+common `root/proto58` then registers `UILuaCommands.Cancel` on `_widget` with
+priority 5.
+
+| Route | Tray locator | Calls |
+| --- | --- | --- |
+| Cancel, `processUICommandCancel` | `root/proto2` PCs 0-4 | `cancelFocus()`, then `setFocusable(false)` |
+| `UILuaCommands.Deactivated` | `root/proto4` PCs 1-7 | the same two calls |
+| End of `processUICommandOperate` | `root/proto1` PCs 238-248 | `setFocusable(false)` when the local keep flag is false, then `cancelFocus()` when `getFocusable()` returns false |
+
+A second Function2 or ConsoleTray press is not a toggle. The connector's
+`changeFocusedWidget` (`root/proto122` PCs 26-31) returns true without a focus
+write when the widget already holds keyboard focus.
+
+`cancelFocus` (common `root/proto163` PCs 0-2) sends
+`ApplicationCommands.FocusOrderToBottom` through `sendCommand` to the widget's
+own root (common `root/proto52` PCs 0-7). `setFocusable` (common `root/proto157`) writes only
+the `Focusable` property.
+
+The native arm of `FocusOrderToBottom` is STATIC in the
+[window raise links page](https://github.com/XIVLegacy/xivl-decomp/blob/5332a0ed49db76c1f4ff0f7b6dab207551dcd860/docs/input/sqwt-window-raise-links.md#focus-within-bit-across-a-hide).
+It moves the window's pair to the begin of the focus history and, when focus is
+within that window, runs history selection. Selection walks the history from
+its end, takes the first eligible holder and falls back to the Desktop when no
+entry is eligible (`0x0091D030`, fallback `0x0091D17E` to `0x0091D19A`).
+
+INFERRED: the script send reaches the root window as that native command, so
+Cancel on the focused tray returns focus to the previous holder. In ordinary
+play that holder is the Desktop. The
+[Escape routing page](https://github.com/XIVLegacy/xivl-decomp/blob/5332a0ed49db76c1f4ff0f7b6dab207551dcd860/docs/input/escape-key-routing.md#focus-in-a-widget-window)
+records that a focused window consumes Cancel, so the same press does not clear
+the target.
+
+The Desktop chat arm does not require Desktop focus. Connector `root/proto62`
+PCs 5-20 return for a nil focused widget only for `UILuaCommands.OpenUserMacro`
+and `UILuaCommands.ShortCutAction`. The `RaptureCommands.Chat` arm (PCs 55-82)
+tests that static widget 2 is shown and has input enabled, then focuses the
+chat control. INFERRED: chat can therefore open while the tray holds focus.
 
 ## Answers and command submission
 
