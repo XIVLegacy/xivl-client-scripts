@@ -22,10 +22,26 @@ arguments requested by this client path, not their coordinate frame, the
 resulting rendered pose, a city-to-actor placement, or server-side login
 placement.
 
+`ObjectBed.cancelLogout` requests a half turn, the lying pose and the get-up.
+STATIC: when `isInBed` is set, it runs these steps in order (`root/proto5`
+PCs 0-25):
+
+1. Set `isInBed` to false.
+2. `_setDir(_getDir() + pi)`.
+3. `_runCharaScheduler(83787776)`, selector `0x04FE8000`.
+4. `_wait(1)`.
+5. `_runCharaScheduler(83791872)`, selector `0x04FE9000`.
+6. `_wait(8)`.
+
+When `isInBed` is not set, it does nothing. `askLogout` sets the flag just
+before scheduler `83783680`. The two selectors are the held lying pose and its
+release, described in
+[lying pose and get-up](login-event-command-contract.md#lying-pose-and-get-up).
+
 Evidence locators: `ObjectBed.initForEvent` and `ObjectBed.askLogout` in the
 reviewed decompile output (`objectbed.lua:3-18,27-90`, output SHA-256
 `58e804433f7be5c0fe4302f9008fbe39244095a42596ded71bf8001267f9d889`). Its
-bytecode SHA-256 `2850520b7136e646965f63eaaf6de04e6aa8a55ba214714a71dd489602f5dc9`
+bytecode SHA-256 `2850520b7136e646965f63eaaaf6de04e6aa8a55ba214714a71dd489602f5dc9`
 matches the decoded payload for LPB
 `729s9/wu7/v8057q/v8057q856.le.lpb` (SHA-256
 `4c056254fd1e8c2e3d010d978149da9e25b91f7965c8569b86aa4189c6df3500`). The

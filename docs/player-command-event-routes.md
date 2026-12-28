@@ -6,6 +6,17 @@
 result returns before `_callServerOnCommand`, while a false result continues
 through the ordinary server-command route.
 
+STATIC: `command` calls `_executeCommand` only when `canCommand` returns true.
+Otherwise it returns the `canCommand` result. After the call it sets
+`playerWork.commandBurstBlocker` to 1, whatever `_executeCommand` returned
+(`root/proto44` PCs 18-55).
+
+Command `24105` uses the name `commandContent`
+([command name and close](login-event-command-contract.md#command-name-and-close)).
+STATIC: `_onCommandEvent` is the callback of the Block form, and the NonBlock
+form uses the separate method `_onCommandRequest`
+([callback vectors](https://github.com/XIVLegacy/xivl-decomp/blob/e535c13c7e1ab0830017cae9a8fa0e089bd6e705/docs/event/event-base-callback-arguments.md#callback-vectors)).
+
 After `_callServerOnCommand`, command `12014` has a client-side follow-up. The
 player reads `isRiding` from static actor `320013` and checks
 `_isPushingOut`. If both are true, it notifies `worldMaster` with the text
