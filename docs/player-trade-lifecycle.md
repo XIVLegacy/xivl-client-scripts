@@ -236,8 +236,19 @@ and clears `reservedSlot` and the pending result. The slot contents change
 when the item publication arrives, as for operation 2. The local item update
 clears `reservedSlot` for the published slot.
 
-Escape in mode 3 calls `backtoParent` (`processUICommandCancel`
-prototype 35), which stages nothing. The ChooseSlot handler admits an
+The mode-3 `Button_EditBack` Operate branch also reaches `backtoParent`.
+In `TradeEditWidget.processUICommandOperate`, prototype 34 tests the sender
+at PC 12 and the edit mode at PCs 16 and 20. Mode 3 skips the mode-2 help
+request and tail-calls `backtoParent` at PC 27. With the parent present,
+prototype 44 PCs 18-31 release the child's modal state, request parent
+`doNothing` and `displaySlotItemHelp`, request focus on that parent and clear
+the child's `moneyEdit`. This branch makes no `removeItem` request. The
+isolated Lua 5.1 replay of the installed bytecode observed those four calls
+in that order and a zero-value return when the saved sort value matched.
+[Installed TradeEdit script identity](../manifests/retail_lua_coverage.json).
+
+Escape in mode 3 clears the common timer and calls `backtoParent`
+(`processUICommandCancel`, prototype 35, PCs 8-17). The ChooseSlot handler admits an
 occupied slot and an empty slot by the same checks (see
 [Local offer editing](#local-offer-editing)). The native hit on an occupied
 slot is INFERRED to reach `Label_HoverEffect_N`, because the markup declares
