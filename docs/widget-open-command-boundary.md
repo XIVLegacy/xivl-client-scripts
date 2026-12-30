@@ -54,6 +54,31 @@ its own chunk. Computed names, native callers and server-supplied paths
 through command 24228 are outside this check. The Grand Company tab does
 not establish a standalone opener.
 
+## Action Equip references
+
+Check the carrier size and both SHA-256 values of each `matched-script`
+row in the [LPB manifest](../manifests/retail_lua_coverage.json). Decode
+with `tools/retail_script.py` and read each prototype's string constants
+with `ChunkReader` in `tools/build_quest_contracts.py`. A case-insensitive
+substring search for `ActionEquip` and `EquipAbilityCommand` finds six
+constants across the 2,671 manifest-listed English scripts.
+
+| Script | Prototype, code offset, constant index | String |
+| --- | --- | --- |
+| `command/equipabilitycommand` | `root`, `0x20`, 3 | `EquipAbilityCommand` |
+| `widget/actionequiplistwidget` | `root`, `0x20`, 3 | `ActionEquipListWidget` |
+| `widget/actionequiplistwidget` | `root/proto0`, `0x249`, 22 | `Window_ActionEquipListWidget` |
+| `widget/actionequipsubwidget` | `root`, `0x20`, 3 | `ActionEquipSubWidget` |
+| `widget/desktopwidget_connector` | `root/proto0`, `0x5D77`, 115 | `UILuaCommands.ShortCutActionEquipMenu` |
+| `widget/desktopwidget_connector` | `root/proto62`, `0xBD49`, 122 | `UILuaCommands.ShortCutActionEquipMenu` |
+
+The connector's `root/proto62` compares the shortcut at PC 616.
+PCs 618-620 call `openMainMenuRootWidget` with `EquipWidget`. The action
+list and action subwidget class literals occur only in their own chunks.
+The sweep covers literal string constants. Native or computed requests
+and server-provided paths for command 24228 remain open for the action
+list and the standard HD Action Equip form.
+
 ## RetainerNamingWidget ask result
 
 The resource
