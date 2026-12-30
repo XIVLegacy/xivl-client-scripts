@@ -216,6 +216,18 @@ write at PC 13, byte 5374. The picker asks to hide after the parent setter
 returns. The editor's closing path separately reads the text fields and
 requests persistence.
 
+The shared setter belongs to `widget/widgetbaseclass_common`, carrier
+`client/script/n1635q/n1635q89r57y9rr_7vxxvw.le.lpb`. It is 32996 bytes
+with SHA-256 `c549f746370366f9827570ee22201516e07a05d91829ca643a2e2ec0c73bcf3c`.
+Its decoded chunk is 32983 bytes with SHA-256
+`7c45426b1a9f168557d84e420c5767c6fdea4abf90b976b276546af4e6a5de5f`.
+Root PC 299 assigns `setIconWithVisibility` to `root/proto99`, code
+starting at byte `0x5833`. That method checks the display ID for nil or
+zero at PCs 0 and 2. Either takes the `setHidden` call at PCs 4-6
+without an icon write. The other arm calls `setIcon` at PCs 8-11, then
+calls `setVisibility` with true at PCs 12-15 on the same control. Thus the
+positive editor setter requests both the display ID and the visible state.
+
 The child script operations above establish requested state, properties and
 payloads. The
 [HD chooser declarations](https://github.com/XIVLegacy/xivl-client-data/blob/d51cc0f086220f56e5e629202d8135fa55c0afbf/docs/sqwt-user-macro-editor.md#icon-chooser-pager-declarations)
