@@ -97,6 +97,7 @@ unverified native or server behavior.
 - [Desktop target cursor image values](desktop-target-cursor-image-values.md)
 - [Desktop target and command sounds](desktop-target-command-sounds.md)
 - [Main Menu player actions](main-menu-player-actions.md)
+- [User macro editor initial and close requests](user-macro-editor-lifecycle.md)
 - [Cast gauge lifecycle](cast-gauge-lifecycle.md)
 - [Cast gauge property and command flow](cast-gauge-property-command-flow.md)
 - [PlayerParameter TP consumer contract](player-parameter-tp-consumer.md)
