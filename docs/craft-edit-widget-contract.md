@@ -390,6 +390,42 @@ refreshes the picker and returns with zero values. This branch does not
 call `gotoParent`. The distinct Back and Cancel continuations below
 request return to the parent.
 
+## Quantity field visibility in the shared form
+
+In the identified HD `SubItemListWidget.form`, `CustomControl_NumberInput`
+is inside `Grid_ItemStack`, below `Grid_Edit`. Both ancestor grids begin
+Collapsed. `Grid_NumberInput_Gil` is also below `Grid_Edit`. The
+[shared form identity](https://github.com/XIVLegacy/xivl-decomp/blob/a580ee8c6cb2de2a4d130e44d799f32f36c760b1/docs/resource/sqwt-number-input-box.md#standard-subitemlistwidget-trigger-owners)
+identifies the form checked for those parent links.
+
+For `setGridVisibility` with its original argument, proto8 PCs 155-164
+request visibility on `Grid_Edit` for grid numbers 5, 6, or 7. PCs 166-171
+request `Grid_ItemStack` visible only for 6. PCs 173-175 request
+`Grid_NumberInput_Gil` hidden. A subsequent write from another method
+can replace one of these requests.
+
+In ordinary first-bag selection, proto58 PCs 8, 10, and 12 set mode 410,
+edit mode 1, and list-selection step 1. `updateWindowDisplay` takes
+proto6 PCs 17-26 for that state and requests grid 4. The child may
+initialize the hidden item number field during its populated-row refresh.
+The selection callback described above uses the one unit from `num1`.
+
+The independent `removeItemOperate` entry sets edit mode 2 and step 2
+at proto59 PCs 21 and 23 and requests grid 7 at PC 26. Grid 7 requests
+the edit grid visible and both number grids hidden. This is the effect
+of that method when invoked with its admitted state.
+
+An isolated Lua 5.1 replay of the identified bytecode confirmed the
+requested Booleans below. It calls `updateWindowDisplay(false)` with the
+listed work values, replaces `setVisibility` with a recorder, and discards
+`displaySortType`. It exercises the script requests and reads no live
+visibility or draw state.
+
+| Mode, edit mode, step, list | Grid_Edit | Grid_ItemStack | Grid_NumberInput_Gil |
+| --- | --- | --- | --- |
+| 410, 1, 1, 1 | false | false | false |
+| 410, 2, 2, 8 | true | false | false |
+
 ## Recipe, history, selection, sorting, and close behavior
 
 `openRecipe` and `closeRecipe` only write `recipeopen` true/false. A nil
