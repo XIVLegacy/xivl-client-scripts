@@ -234,6 +234,34 @@ payloads. The
 identify the pager gestures and button layout. Gesture delivery and live
 paint still depend on the consumers.
 
+## Title text change
+
+The HD title TextBox selects `Style_TextBox` in the pinned editor
+dictionary. The style's only trigger is a `TextChanged` event with an
+`ExecuteCommandAction` for `UILuaCommands.TextChanged`. The action
+declares no target or parameter. The primary title TextBox declares
+`MaxLength=16`, `CaretIndex=0` and `CharacterCasing=Normal`.
+[Installed title fields](https://github.com/XIVLegacy/xivl-client-data/blob/ed8c3ac3f29cb185b4ded2c572ce25f4b416c2df/docs/sqwt-user-macro-editor.md#title-input-declarations).
+
+In `root/proto0`, PCs 56-59 (`0x03BC` through `0x03C8`) request
+the TextChanged subscription on `TextBox_ChatInput_UserMacroTitle`.
+The class assigns `processUICommandDefault` to `root/proto3` at
+root PCs 16-18. That handler compares the delivered command with
+`UILuaCommands.TextChanged` at PC 1 (`0x0B51`). It does not read the
+sender or command parameter on that branch.
+
+| PC in `root/proto3` | Decoded offset | Request |
+| ---: | ---: | --- |
+| 8 | `0x0B6D` | `getButtonName(work.setID,work.index)` |
+| 11 | `0x0B79` | `getText("TextBox_ChatInput_UserMacroTitle")` |
+| 17 | `0x0B91` | Write that text to the returned button's `TextBlock_MacroTitle` |
+| 23 | `0x0BA9` | Write the same text to `Button_SelectedIconDisplay:TextBlock_MacroTitle` |
+
+The handler requests visible caption updates. The record write and
+save use the selection and close paths.
+Text admission, caret movement and event delivery depend on the native
+TextBox and command routes.
+
 ## Closing reads and save order
 
 `processClosing` calls `self:updateMacroInfo()` at `root/proto4` PC 1,
