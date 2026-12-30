@@ -160,6 +160,55 @@ This bytecode establishes the subscriptions, delivered operands, and request
 order. Native tab and button delivery, rich text reconstruction, and paint
 require evidence from their respective consumers.
 
+## Icon chooser lifecycle
+
+The child script is `client/script/n1635q/pr5sx97sv17vwy1rqn1635q.le.lpb`
+from the same retail build. Apply the LPB reader above to this input.
+
+| Child input | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Original LPB | 2248 | `656735701dc35d7e007e07fb195fae5ccd3274328ed4005e17e1940e7e80f776` |
+| Decoded Lua 5.1 chunk | 2235 | `4c472b9367dc62f748d3168f325e785d7d92530c3042105b6c4a93529688052f` |
+
+In the editor's `processUICommandOperate`, the sender comparison for
+`Button_SelectedIconDisplay` is at `root/proto1` PC 1, byte 1846. This branch
+requests the existing child by name at PC 5, byte 1862. It reads the current
+group and index from `work` for `_getUserMacroIcon` at PC 12, byte 1890,
+passes the returned value to the child's `setIconID` at PC 15, byte 1902,
+and calls the child's `show` at PC 17, byte 1910.
+
+In the child chunk, the class binds `init`, `processUICommandOperate`,
+`processUICommandClose`, `updatePageNum`, and `setIconID` to
+`root/proto0` through `root/proto4` in that order. The following PCs and byte
+offsets are in that chunk.
+
+| Prototype and location | Request or write |
+| --- | --- |
+| `proto0` PC 27, byte 470 | Assign each of the 25 icon buttons a command parameter equal to its one-based cell number. |
+| `proto0` PC 44, byte 538 | Request modal state with true, then set both pageIndex and iconIndex to 1 at PCs 46 and 48. |
+| `proto0` PCs 54 and 58, bytes 578 and 594 | Write PageMax as the decimal text for 12 and Slash as the literal slash. |
+| `proto1` PC 5, byte 1041 | Footer Close requests Hide. The separate WidgetClose handler also requests Hide at `proto2` PC 1, byte 1498. |
+| `proto1` PCs 12-21 and 29-38, bytes 1069-1105 and 1137-1173 | Left decrements the page or wraps to 12. Right increments it or wraps to 1. A pager action requests an update at PC 62, byte 1269. |
+| `proto1` PCs 45-56, bytes 1201-1245 | With a non-nil cell operand, obtain the parent, call its `setMacroIcon` with `25 * (pageIndex - 1) + cell - 1`, then request Hide. |
+| `proto4` PCs 0-9, bytes 1959-1995 | Set the page to `floor(iconID / 25) + 1` and request an update. |
+
+`updatePageNum` writes the decimal page number at `proto3` PC 6, byte 1580,
+then walks cells 1 through 25. For each
+`Button_Icon_<cell>:IconControl_Icon` the icon index is
+`25 * (pageIndex - 1) + cell - 1`. Index zero requests icon 0 and
+visibility false at PCs 26 and 30, bytes 1660 and 1676. A nonzero index
+requests icon `41000 + index` and visibility true at PCs 36 and 40,
+bytes 1700 and 1716.
+
+The editor's `setMacroIcon` writes the returned icon to its current set and
+index with `_setUserMacroIcon` at its `root/proto7` PC 9, byte 4523. It
+requests updates to the selected icon display and the current cell at
+PCs 17 and 25, bytes 4555 and 4587. The child script operations above
+establish requested state, properties and payloads. The
+[HD chooser declarations](https://github.com/XIVLegacy/xivl-client-data/blob/d51cc0f086220f56e5e629202d8135fa55c0afbf/docs/sqwt-user-macro-editor.md#icon-chooser-pager-declarations)
+identify the pager gestures and button layout. Gesture delivery and live
+paint still depend on the consumers.
+
 ## Closing reads and save order
 
 `processClosing` calls `self:updateMacroInfo()` at `root/proto4` PC 1,
