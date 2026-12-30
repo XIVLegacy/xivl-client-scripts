@@ -98,6 +98,7 @@ unverified native or server behavior.
 - [Desktop target and command sounds](desktop-target-command-sounds.md)
 - [Main Menu player actions](main-menu-player-actions.md)
 - [User macro editor initial and close requests](user-macro-editor-lifecycle.md)
+- [Support Desk category handoff](support-desk-category-handoff.md)
 - [Cast gauge lifecycle](cast-gauge-lifecycle.md)
 - [Cast gauge property and command flow](cast-gauge-property-command-flow.md)
 - [PlayerParameter TP consumer contract](player-parameter-tp-consumer.md)
