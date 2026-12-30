@@ -241,7 +241,7 @@ dictionary. The style's only trigger is a `TextChanged` event with an
 `ExecuteCommandAction` for `UILuaCommands.TextChanged`. The action
 declares no target or parameter. The primary title TextBox declares
 `MaxLength=16`, `CaretIndex=0` and `CharacterCasing=Normal`.
-[Installed title fields](https://github.com/XIVLegacy/xivl-client-data/blob/ed8c3ac3f29cb185b4ded2c572ce25f4b416c2df/docs/sqwt-user-macro-editor.md#title-field-declarations).
+[Installed title fields](https://github.com/XIVLegacy/xivl-client-data/blob/ed8c3ac3f29cb185b4ded2c572ce25f4b416c2df/docs/sqwt-user-macro-editor.md#title-input-declarations).
 
 In `root/proto0`, PCs 56-59 (`0x03BC` through `0x03C8`) request
 the TextChanged subscription on `TextBox_ChatInput_UserMacroTitle`.
