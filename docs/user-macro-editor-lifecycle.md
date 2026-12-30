@@ -200,11 +200,24 @@ visibility false at PCs 26 and 30, bytes 1660 and 1676. A nonzero index
 requests icon `41000 + index` and visibility true at PCs 36 and 40,
 bytes 1700 and 1716.
 
-The editor's `setMacroIcon` writes the returned icon to its current set and
-index with `_setUserMacroIcon` at its `root/proto7` PC 9, byte 4523. It
-requests updates to the selected icon display and the current cell at
-PCs 17 and 25, bytes 4555 and 4587. The child script operations above
-establish requested state, properties and payloads. The
+The editor's `setMacroIcon` reads the current set and index at
+`root/proto7` PCs 0-3. It passes that pair and the returned icon to
+`_setUserMacroIcon` at PC 9, byte 4523. It reads the display ID at
+PC 13, byte 4539. The two `setIconData` calls at PCs 17 and 25,
+bytes 4555 and 4587, pass only the control path and display ID after the
+receiver. The first path is `Button_SelectedIconDisplay`. The second
+comes from `getButtonName` at PC 21.
+
+The editor binds `setIconData` to `root/proto10`. PC 5, byte 5342,
+requests `setIconWithVisibility` for the path's
+`:IconControl_SelecedIcon` part. PC 6 checks the title operand. The two
+calls above omit that operand, so they skip the `:TextBlock_MacroTitle`
+write at PC 13, byte 5374. The picker asks to hide after the parent setter
+returns. The editor's closing path separately reads the text fields and
+requests persistence.
+
+The child script operations above establish requested state, properties and
+payloads. The
 [HD chooser declarations](https://github.com/XIVLegacy/xivl-client-data/blob/d51cc0f086220f56e5e629202d8135fa55c0afbf/docs/sqwt-user-macro-editor.md#icon-chooser-pager-declarations)
 identify the pager gestures and button layout. Gesture delivery and live
 paint still depend on the consumers.
